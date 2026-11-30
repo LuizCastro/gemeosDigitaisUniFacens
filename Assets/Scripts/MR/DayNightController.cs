@@ -118,8 +118,12 @@ public class DayNightController : MonoBehaviour
         // Luz ambiente
         var amb = Color.Lerp(dayAmbient, nightAmbient, Night);
         if (elevation > -6f && elevation < 10f) amb = Color.Lerp(amb, amb * new Color(1f, 0.85f, 0.75f), 0.5f);
+        // Gradiente: luz do céu (de cima, azulada) + base mais fraca vinda do chão/horizonte
         var sh = new SphericalHarmonicsL2();
-        sh.AddAmbientLight(amb);
+        sh.AddAmbientLight(amb * 0.7f);
+        var skyLight = Color.Lerp(new Color(0.5f, 0.62f, 0.85f), new Color(0.05f, 0.07f, 0.16f), Night);
+        sh.AddDirectionalLight(Vector3.up, skyLight, 0.9f);
+        sh.AddDirectionalLight(Vector3.down, amb * new Color(0.75f, 0.7f, 0.6f), 0.25f);
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = amb;
         RenderSettings.ambientProbe = sh;

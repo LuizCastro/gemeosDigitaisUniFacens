@@ -26,6 +26,7 @@ public static class TreeGenerator
     public static float NoiseThreshold = 0.42f;
     public static Vector2 CrownRadius = new Vector2(0.024f, 0.042f);
     public static Vector2 TrunkHeight = new Vector2(0.03f, 0.06f);
+    public static float TallTreeShare = 0.25f; // fração de árvores altas e estreitas (0 a 1)
 
     [MenuItem("Gemeo Digital/Maquete/Gerar árvores")]
     public static void Generate()
@@ -134,30 +135,47 @@ public static class TreeGenerator
         var crownTris = new[] { new List<int>(), new List<int>(), new List<int>() };
 
         var ico = Icosphere();
+        float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+
+        // Adiciona um volume de copa (icosfera irregular, normais suaves = aspecto mais natural)
+        void Blob(Vector3 center, Vector3 radii, List<int> list)
+        {
+            int baseIdx = verts.Count;
+            for (int i = 0; i < ico.verts.Length; i++)
+            {
+                float k = 1f + ((float)rng.NextDouble() - 0.5f) * 0.28f;
+                var v = ico.verts[i];
+                verts.Add(center + Vector3.Scale(v * k, radii));
+                normals.Add(Vector3.Scale(v, new Vector3(1f / radii.x, 1f / radii.y, 1f / radii.z)).normalized);
+            }
+            for (int i = 0; i < ico.tris.Length; i++) list.Add(baseIdx + ico.tris[i]);
+        }
+
         foreach (var t in trees)
         {
-            // Tronco: prisma hexagonal
-            float tr = t.crown * 0.16f;
-            AddPrism(verts, normals, trunkTris, t.pos, tr, t.trunk + t.crown * 0.4f, 6);
-
-            // Copa: icosfera achatada com leve irregularidade, faces planas (visual low-poly)
-            Vector3 c = t.pos + Vector3.up * (t.trunk + t.crown * 0.75f);
-            var jit = new Vector3[ico.verts.Length];
-            for (int i = 0; i < jit.Length; i++)
-            {
-                float k = 1f + ((float)rng.NextDouble() - 0.5f) * 0.3f;
-                var v = ico.verts[i] * k;
-                jit[i] = c + new Vector3(v.x * t.crown, v.y * t.crown * 0.85f, v.z * t.crown);
-            }
             var list = crownTris[t.shade];
-            for (int i = 0; i < ico.tris.Length; i += 3)
+            double kind = rng.NextDouble();
+            if (kind < TallTreeShare)
             {
-                Vector3 a = jit[ico.tris[i]], b = jit[ico.tris[i + 1]], d = jit[ico.tris[i + 2]];
-                Vector3 n = Vector3.Cross(b - a, d - a).normalized;
-                int baseIdx = verts.Count;
-                verts.Add(a); verts.Add(b); verts.Add(d);
-                normals.Add(n); normals.Add(n); normals.Add(n);
-                list.Add(baseIdx); list.Add(baseIdx + 1); list.Add(baseIdx + 2);
+                // Árvore alta e estreita (pinheiro/cipreste, como no parque central)
+                float h = t.crown * R(3.2f, 4.4f), w = t.crown * R(0.42f, 0.55f);
+                AddPrism(verts, normals, trunkTris, t.pos, t.crown * 0.1f, t.trunk * 0.8f, 6);
+                Blob(t.pos + Vector3.up * (t.trunk * 0.6f + h * 0.5f), new Vector3(w, h * 0.5f, w), list);
+            }
+            else
+            {
+                // Árvore de copa larga: 1 a 3 volumes irregulares
+                AddPrism(verts, normals, trunkTris, t.pos, t.crown * 0.16f, t.trunk + t.crown * 0.4f, 6);
+                Vector3 c = t.pos + Vector3.up * (t.trunk + t.crown * 0.75f);
+                Blob(c, new Vector3(t.crown, t.crown * 0.8f, t.crown), list);
+                int extra = rng.Next(0, 3);
+                for (int e = 0; e < extra; e++)
+                {
+                    float a = R(0, Mathf.PI * 2f);
+                    var off = new Vector3(Mathf.Cos(a), R(-0.1f, 0.35f), Mathf.Sin(a)) * t.crown * R(0.45f, 0.7f);
+                    float r = t.crown * R(0.55f, 0.75f);
+                    Blob(c + off, new Vector3(r, r * 0.85f, r), list);
+                }
             }
         }
 
@@ -192,16 +210,13 @@ public static class TreeGenerator
     {
         string path = MatFolder + "/" + name + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!m)
-        {
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            AssetDatabase.CreateAsset(m, path);
-        }
+        if (m) return m; // material já existe: preserva ajustes (ex.: textura de folhagem)
+        m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
         ColorUtility.TryParseHtmlString("#" + hex, out var c);
         m.SetColor("_BaseColor", c);
         m.SetFloat("_Smoothness", 0.1f);
         m.enableInstancing = true;
-        EditorUtility.SetDirty(m);
+        AssetDatabase.CreateAsset(m, path);
         return m;
     }
 

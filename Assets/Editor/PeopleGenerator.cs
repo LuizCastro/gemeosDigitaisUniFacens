@@ -13,8 +13,11 @@ public static class PeopleGenerator
     const string MeshPath = "Assets/Models/Maquete/Pessoas_Mesh.asset";
     const string MatFolder = "Assets/Models/Maquete/Materials";
 
-    // Escala da maquete: 1 metro real ≈ 0,019 unidades do modelo (estimado pelo tamanho das vagas)
-    const float M = 0.019f;
+    // Escala da maquete: 1 metro real ≈ 0,0129 unidades do modelo (mesma escala dos carros)
+    const float M = 0.0129f;
+
+    static readonly string[] PantsHex = { "3B5A85", "1F2124", "B9A07A", "5F6368" }; // jeans, preto, cáqui, cinza
+    static readonly string[] HairHex = { "1A1410", "3B2A1E", "6B4A2B", "C9A465" };  // preto, castanho escuro, castanho, loiro
 
     static readonly HashSet<string> Walkable = new HashSet<string> { "Calssada_Interno", "Calssada_Externa", "Chao_Saida2" };
 
@@ -85,8 +88,9 @@ public static class PeopleGenerator
         var campo = model.Find("Campo_de_Futebol");
         if (campo)
         {
-            var fb = campo.GetComponent<MeshFilter>().sharedMesh.bounds; // espaço local do campo
-            float hx = fb.extents.x * 0.85f, hz = fb.extents.z * 0.8f, top = fb.max.y;
+            // Espaço local do campo. O gramado fica em y = 0 (o topo da caixa inclui as traves).
+            // A linha de fundo fica em |x| = 0,170 (boca do gol); laterais em |z| = 0,118.
+            float hx = 0.165f, hz = 0.112f, top = 0f;
             Vector3 L(float fx, float fz) => model.InverseTransformPoint(campo.TransformPoint(new Vector3(fx * hx, top, fz * hz)));
             Vector3 dirToward(Vector3 a, Vector3 b) { var d = b - a; d.y = 0; return d; }
 
@@ -96,7 +100,7 @@ public static class PeopleGenerator
             for (int team = 0; team < 2; team++)
             {
                 float side = team == 0 ? -1f : 1f;
-                var keeper = L(side * 0.97f, R(-0.15f, 0.15f));
+                var keeper = L(side * 0.93f, R(-0.15f, 0.15f));
                 people.Add(new Person { pos = keeper, yaw = Yaw(dirToward(keeper, ballLocal)), shirt = Keeper, skin = rng.Next(SkinHex.Length), scale = 1.05f, arms = true });
                 for (int i = 0; i < 6; i++)
                 {
@@ -147,32 +151,69 @@ public static class PeopleGenerator
         var pantsTris = new List<int>();
         var ballTris = new List<int>();
 
+        var pantsBy = new List<int>[PantsHex.Length];
+        for (int i = 0; i < pantsBy.Length; i++) pantsBy[i] = new List<int>();
+        var hairBy = new List<int>[HairHex.Length];
+        for (int i = 0; i < hairBy.Length; i++) hairBy[i] = new List<int>();
+        var shoeTris = new List<int>();
+        var ico = Icosphere();
+        var rng = new System.Random(Seed + 99);
+
         foreach (var p in people)
         {
             float s = M * p.scale;
             var rot = Quaternion.Euler(0, p.yaw, 0);
             var fwd = rot * Vector3.forward; var right = rot * Vector3.right;
             var b = p.pos;
-            // pernas (calça), tronco (camisa), braços (camisa), cabeça (pele)
-            Box(verts, normals, pantsTris, b + Vector3.up * (0.43f * s), right, fwd, 0.32f * s, 0.86f * s, 0.2f * s);
-            Box(verts, normals, shirtTris[p.shirt], b + Vector3.up * (1.17f * s), right, fwd, 0.42f * s, 0.62f * s, 0.24f * s);
-            float armOut = p.arms ? 0.35f : 0.27f;
-            Box(verts, normals, shirtTris[p.shirt], b + Vector3.up * (1.15f * s) + right * (armOut * s), right, fwd, 0.11f * s, 0.6f * s, 0.12f * s);
-            Box(verts, normals, shirtTris[p.shirt], b + Vector3.up * (1.15f * s) - right * (armOut * s), right, fwd, 0.11f * s, 0.6f * s, 0.12f * s);
-            Box(verts, normals, skinTris[p.skin], b + Vector3.up * (1.62f * s), right, fwd, 0.22f * s, 0.26f * s, 0.24f * s);
+            var shirt = shirtTris[p.shirt];
+            var skin = skinTris[p.skin];
+            var pants = p.arms || p.shirt == TeamA || p.shirt == TeamB ? pantsBy[1] : pantsBy[rng.Next(PantsHex.Length)];
+            var hair = hairBy[rng.Next(HairHex.Length)];
+            bool walking = rng.NextDouble() < 0.7;
+            float stride = walking ? 0.22f : 0f;       // passada (m)
+            float sideL = 0.1f;                         // afastamento das pernas
+
+            Vector3 P(float x, float y, float z) => b + (right * x + Vector3.up * y + fwd * z) * s;
+            void B(List<int> list, Vector3 c, float w, float h, float d) => Box(verts, normals, list, c, right, fwd, w * s, h * s, d * s);
+
+            // pés e pernas (uma à frente, outra atrás quando andando)
+            foreach (var side in new[] { -1f, 1f })
+            {
+                float z = side * stride * 0.5f;
+                B(shoeTris, P(side * sideL, 0.04f, z + 0.04f), 0.11f, 0.08f, 0.26f);
+                B(pants, P(side * sideL, 0.48f, z * 0.6f), 0.14f, 0.8f, 0.16f);
+            }
+            // quadril, tronco e ombros
+            B(pants, P(0, 0.92f, 0), 0.36f, 0.2f, 0.22f);
+            B(shirt, P(0, 1.25f, 0), 0.4f, 0.52f, 0.23f);
+            B(shirt, P(0, 1.5f, 0), 0.46f, 0.1f, 0.24f);
+            // braços (balançam ao contrário das pernas) e mãos
+            float armOut = p.arms ? 0.34f : 0.28f;
+            foreach (var side in new[] { -1f, 1f })
+            {
+                float swing = -side * stride * 0.35f;
+                B(shirt, P(side * armOut, 1.22f, swing * 0.5f), 0.1f, 0.6f, 0.11f);
+                B(skin, P(side * armOut, 0.86f, swing), 0.08f, 0.12f, 0.08f);
+            }
+            // pescoço, cabeça e cabelo
+            B(skin, P(0, 1.58f, 0), 0.1f, 0.08f, 0.1f);
+            Ellipsoid(verts, normals, skin, ico, P(0, 1.72f, 0.005f), new Vector3(0.105f, 0.125f, 0.115f) * s, right, fwd);
+            Ellipsoid(verts, normals, hair, ico, P(0, 1.75f, -0.025f), new Vector3(0.11f, 0.11f, 0.115f) * s, right, fwd);
         }
         if (hasBall)
-            Box(verts, normals, ballTris, ball + Vector3.up * (0.11f * M), Vector3.right, Vector3.forward, 0.3f * M, 0.3f * M, 0.3f * M);
+            Ellipsoid(verts, normals, ballTris, ico, ball + Vector3.up * (0.11f * M), Vector3.one * (0.11f * M), Vector3.right, Vector3.forward);
 
         var mesh = new Mesh { name = "Pessoas", indexFormat = IndexFormat.UInt32 };
         mesh.SetVertices(verts);
         mesh.SetNormals(normals);
-        int subs = ShirtHex.Length + SkinHex.Length + 2;
+        int subs = ShirtHex.Length + SkinHex.Length + PantsHex.Length + HairHex.Length + 2;
         mesh.subMeshCount = subs;
         int k = 0;
         foreach (var t in shirtTris) mesh.SetTriangles(t, k++);
         foreach (var t in skinTris) mesh.SetTriangles(t, k++);
-        mesh.SetTriangles(pantsTris, k++);
+        foreach (var t in pantsBy) mesh.SetTriangles(t, k++);
+        foreach (var t in hairBy) mesh.SetTriangles(t, k++);
+        mesh.SetTriangles(shoeTris, k++);
         mesh.SetTriangles(ballTris, k++);
         mesh.RecalculateBounds();
 
@@ -187,10 +228,62 @@ public static class PeopleGenerator
         var mats = new List<Material>();
         for (int i = 0; i < ShirtHex.Length; i++) mats.Add(Mat("Pessoa_Camisa_" + i, ShirtHex[i]));
         for (int i = 0; i < SkinHex.Length; i++) mats.Add(Mat("Pessoa_Pele_" + i, SkinHex[i]));
-        mats.Add(Mat("Pessoa_Calca", "2F3A4F"));
+        for (int i = 0; i < PantsHex.Length; i++) mats.Add(Mat("Pessoa_Calca_" + i, PantsHex[i]));
+        for (int i = 0; i < HairHex.Length; i++) mats.Add(Mat("Pessoa_Cabelo_" + i, HairHex[i]));
+        mats.Add(Mat("Pessoa_Sapato", "2A2623"));
         mats.Add(Mat("Bola", "FAFAFA"));
         mr.sharedMaterials = mats.ToArray();
         AssetDatabase.SaveAssets();
+    }
+
+    // Elipsoide (icosfera) orientado pela pessoa, normais suaves
+    static void Ellipsoid(List<Vector3> verts, List<Vector3> normals, List<int> tris, (Vector3[] v, int[] t) ico,
+        Vector3 center, Vector3 radii, Vector3 right, Vector3 fwd)
+    {
+        int b = verts.Count;
+        foreach (var p in ico.v)
+        {
+            var local = new Vector3(p.x * radii.x, p.y * radii.y, p.z * radii.z);
+            verts.Add(center + right * local.x + Vector3.up * local.y + fwd * local.z);
+            var n = new Vector3(p.x / radii.x, p.y / radii.y, p.z / radii.z).normalized;
+            normals.Add((right * n.x + Vector3.up * n.y + fwd * n.z).normalized);
+        }
+        foreach (var i in ico.t) tris.Add(b + i);
+    }
+
+    // Icosfera com 1 subdivisão (80 triângulos), raio 1
+    static (Vector3[] v, int[] t) Icosphere()
+    {
+        float g = (1f + Mathf.Sqrt(5f)) / 2f;
+        var v = new List<Vector3>
+        {
+            new Vector3(-1, g, 0), new Vector3(1, g, 0), new Vector3(-1, -g, 0), new Vector3(1, -g, 0),
+            new Vector3(0, -1, g), new Vector3(0, 1, g), new Vector3(0, -1, -g), new Vector3(0, 1, -g),
+            new Vector3(g, 0, -1), new Vector3(g, 0, 1), new Vector3(-g, 0, -1), new Vector3(-g, 0, 1),
+        };
+        for (int i = 0; i < v.Count; i++) v[i] = v[i].normalized;
+        int[] f =
+        {
+            0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+        };
+        var cache = new Dictionary<long, int>();
+        int Mid(int a, int c)
+        {
+            long key = a < c ? ((long)a << 32) + c : ((long)c << 32) + a;
+            if (cache.TryGetValue(key, out int idx)) return idx;
+            v.Add(((v[a] + v[c]) * 0.5f).normalized);
+            cache[key] = v.Count - 1;
+            return v.Count - 1;
+        }
+        var t = new List<int>();
+        for (int i = 0; i < f.Length; i += 3)
+        {
+            int a = f[i], b = f[i + 1], c = f[i + 2];
+            int ab = Mid(a, b), bc = Mid(b, c), ca = Mid(c, a);
+            t.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+        }
+        return (v.ToArray(), t.ToArray());
     }
 
     static Material Mat(string name, string hex)

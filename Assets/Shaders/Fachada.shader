@@ -21,6 +21,12 @@ Shader "Facens/Fachada"
         _GlassSmoothness ("Suavidade do vidro", Range(0, 1)) = 0.85
         _BaseY ("Base do objeto (auto)", Float) = -0.1
         _TopY ("Topo do objeto (auto)", Float) = 0.1
+        [Header(Texturas de detalhe)]
+        _WallTex ("Textura da parede (concreto)", 2D) = "white" {}
+        _RoofTex ("Textura do telhado (chapa)", 2D) = "white" {}
+        _DetailTiles ("Repetições por unidade", Float) = 30
+        _DetailStrength ("Força do detalhe", Range(0, 1)) = 0.5
+        _GlassReflection ("Reflexo do céu no vidro", Range(0, 1)) = 0.6
     }
 
     SubShader
@@ -45,6 +51,9 @@ Shader "Facens/Fachada"
             float _GlassSmoothness;
             float _BaseY;
             float _TopY;
+            float _DetailTiles;
+            float _DetailStrength;
+            float _GlassReflection;
         CBUFFER_END
         ENDHLSL
 
@@ -66,6 +75,9 @@ Shader "Facens/Fachada"
             // Globais definidos pelo DayNightController (0 = dia, 1 = noite)
             float _FacensNight;
             half4 _FacensWindowColor;
+
+            TEXTURE2D(_WallTex); SAMPLER(sampler_WallTex);
+            TEXTURE2D(_RoofTex); SAMPLER(sampler_RoofTex);
 
             struct Attributes
             {
@@ -112,12 +124,23 @@ Shader "Facens/Fachada"
                 half3 albedo = _BaseColor.rgb;
                 half smooth = _Smoothness;
                 half windowLight = 0;
+                half glassMask = 0;
 
                 if (nOS.y > _RoofThreshold)
                 {
-                    albedo = _RoofColor.rgb;
+                    // telhado: chapa ondulada projetada de cima
+                    half roofLum = dot(SAMPLE_TEXTURE2D(_RoofTex, sampler_RoofTex, i.positionOS.xz * _DetailTiles).rgb, half3(0.333, 0.333, 0.333));
+                    albedo = _RoofColor.rgb * lerp(1.0, roofLum * 1.8, _DetailStrength);
                 }
-                else if (abs(nOS.y) < 0.3)
+                else
+                {
+                    // paredes: concreto projetado pela lateral dominante
+                    float2 wuv = (abs(nOS.x) > abs(nOS.z) ? i.positionOS.zy : i.positionOS.xy) * _DetailTiles;
+                    half wallLum = dot(SAMPLE_TEXTURE2D(_WallTex, sampler_WallTex, wuv).rgb, half3(0.333, 0.333, 0.333));
+                    albedo *= lerp(1.0, wallLum * 1.6, _DetailStrength);
+                }
+
+                if (abs(nOS.y) < 0.3)
                 {
                     float h = i.positionOS.y - _BaseY;
                     if (h > 0 && i.positionOS.y < _TopY - _TopMargin)
@@ -131,6 +154,7 @@ Shader "Facens/Fachada"
 
                         albedo = lerp(albedo, _GlassColor.rgb, glass);
                         smooth = lerp(smooth, _GlassSmoothness, glass);
+                        glassMask = glass;
 
                         // À noite, parte das janelas acende (sorteio estável por andar/coluna/prédio)
                         float floorIdx = floor(h / max(_FloorHeight, 1e-4));
@@ -151,6 +175,12 @@ Shader "Facens/Fachada"
                 float3 halfDir = normalize(mainLight.direction + viewDir);
                 half spec = pow(saturate(dot(n, halfDir)), exp2(10 * smooth + 1)) * smooth;
                 color += mainLight.color * spec * atten * 0.5;
+
+                // reflexo do céu no vidro (Fresnel): mais forte em ângulos rasantes
+                half fresnel = 0.15 + 0.85 * pow(1.0 - saturate(dot(n, viewDir)), 3.0);
+                half3 sky = SampleSH(reflect(-viewDir, n)) * 1.5;
+                color = lerp(color, sky, glassMask * fresnel * _GlassReflection * (1.0 - _FacensNight * 0.7));
+
                 color += _FacensWindowColor.rgb * windowLight; // janelas acesas (emissivo)
 
                 color = MixFog(color, i.fogFactor);
