@@ -71,6 +71,19 @@ public static class CarGenerator
             TryAdd(cars, (s.pos, s.dir, s.gap, PickColor(rng)));
         }
 
+        // Vagas sob as coberturas do estacionamento (2 por cobertura, lado a lado)
+        var canopies = CanopyGenerator.FindCanopies(ground, out _, out _);
+        foreach (var c in canopies)
+        {
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                if (rng.NextDouble() > Occupancy + 0.15f) continue;
+                var p = new Vector3(c.center.x + sx * c.size * 0.24f, c.baseY, c.center.z);
+                var dir = rng.NextDouble() < 0.5 ? Vector2.up : Vector2.down;
+                TryAdd(cars, (p, dir, c.size * 0.5f, PickColor(rng)));
+            }
+        }
+
         Build(model, cars, rng);
         EditorSceneManager.MarkSceneDirty(modelGo.scene);
         Debug.Log($"[CarGenerator] {dividers.Count} divisórias, {stalls.Count} vagas, {cars.Count} carros.");
