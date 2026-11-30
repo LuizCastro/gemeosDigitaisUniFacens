@@ -1,0 +1,416 @@
+fileFormatVersion: 2
+guid: b06b869fabdb808449567341f2b5eb77
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arbusto_mat
+    second: {fileID: 2100000, guid: a010634d6f203224b9312e28ca813bed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Atlas_A1
+    second: {fileID: 2100000, guid: 2d1d2517a33392a43a3b7c34e9ee1d51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bancos_Xadrez
+    second: {fileID: 2100000, guid: 5ce8de2309d7ee940bcc88ed7f77d020, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bandeira_01
+    second: {fileID: 2100000, guid: e819ccf505246dc4a9281cdfbd4c6bfa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bandeira_02
+    second: {fileID: 2100000, guid: 13ed8171014209f4081a2113aae5e879, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bandeira_03
+    second: {fileID: 2100000, guid: 8aadcec3810eff044859610abadf198e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bandeira_04
+    second: {fileID: 2100000, guid: 6b98aa54de0c9634ba9c16d5bd2486bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bandeira_05
+    second: {fileID: 2100000, guid: 199575e7b97f5fc45ab0dfab7973afe4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Biblioteca_mat
+    second: {fileID: 2100000, guid: f66cd56221d551e4c884184c8064731f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cadeirante_AlphaCut
+    second: {fileID: 2100000, guid: 63b6c1ee9c934844d9f9bc20c175a23d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Calssada_Estacionamento
+    second: {fileID: 2100000, guid: eab41bbc52b8aa94f843c0c86719601a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Calssada_Externa
+    second: {fileID: 2100000, guid: e418634493b3ae349959fdcd1c9e50c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Calssada_Interno
+    second: {fileID: 2100000, guid: 006418a2c90689b4db6badfcd4ae087f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Campo_Futebol_mat
+    second: {fileID: 2100000, guid: 44c847d5851ce3b458cf82010b78f1dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cantina_mat
+    second: {fileID: 2100000, guid: b74efbe5fbfba8e4c9e34457d533c0f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chao_Saida2
+    second: {fileID: 2100000, guid: 6a64bade9c6d68f4a86ea3ca6de32572, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Container_Azul
+    second: {fileID: 2100000, guid: bf69c040f4de96644b53bccc739e0be0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Container_Laranja
+    second: {fileID: 2100000, guid: 2e1e356efa133854c9637092ecb7bce7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Entrada_mat
+    second: {fileID: 2100000, guid: 30a373bfa11aef14ab73e135b911129c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Escadaria_Liga
+    second: {fileID: 2100000, guid: 80cd8198d02194a4bbea410e803210f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Estruturas_Menores
+    second: {fileID: 2100000, guid: 89fa9bc2009643a4e83672f4cfc70e10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Estufa
+    second: {fileID: 2100000, guid: 101ae5ddfda384e4180ab47f17ac9660, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FabLab_Logo
+    second: {fileID: 2100000, guid: 411896b46c71d6f4fb3eb27711b22736, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Facens_Logo
+    second: {fileID: 2100000, guid: 8d875004296ba0b47ae32bec18f63740, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faixa
+    second: {fileID: 2100000, guid: 0bdef6f61ff99274098845695ddb66a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faixa2
+    second: {fileID: 2100000, guid: 76375ca985f22464baa13cc63d2965f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faixa3
+    second: {fileID: 2100000, guid: b3ff8b3f69780ef49ad9b031783c57bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Faixa_Idoso_Azul
+    second: {fileID: 2100000, guid: 9a194f9196097334d806eedb44f00cf3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FitaAmarelaVaga
+    second: {fileID: 2100000, guid: 36cc807c2f23b2b4890ba0696aeb4009, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fixa_Idoso_Amarelo
+    second: {fileID: 2100000, guid: bcc6a6243ce8d584cac5ad672ebdce4c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grade_Crusadas
+    second: {fileID: 2100000, guid: 0a9b245624cb14d438b0579220265cf5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grade_Linear
+    second: {fileID: 2100000, guid: 2378db03045f99c4bb1fc185d5ce3376, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grade_LinearVerde
+    second: {fileID: 2100000, guid: 682a3f4ccbf92bd46b4c8b0a86cf72e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grade_Verde_mat
+    second: {fileID: 2100000, guid: 765ae623794e8a84b91ad541b2669c69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grama_Bordas
+    second: {fileID: 2100000, guid: 0a02b53689520a34da1c0cdb768ff13f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grama_Folhas
+    second: {fileID: 2100000, guid: 4509104476ae43443b7b7bcda0fcfe44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GramadoCentral
+    second: {fileID: 2100000, guid: 5e1baa8b0e08e0d4ca8e6809e4bf2a00, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lago
+    second: {fileID: 2100000, guid: 1e64f0d359fa0744f99753574f2dca6f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Letras_Predios_mat
+    second: {fileID: 2100000, guid: 121f36f57bcf70b4d8bec969460a4104, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Liga_mat
+    second: {fileID: 2100000, guid: efdbfc2882bdb5b459210196e9b7ccd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Luz_Poste
+    second: {fileID: 2100000, guid: 0cf54f9721624534cacc00206e968580, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paredes
+    second: {fileID: 2100000, guid: cf5e88ad0c929ca47a5d3926c2ace6e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pedras
+    second: {fileID: 2100000, guid: c1d81b0ee315eac4ba2a4afbb2d97dba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pintura
+    second: {fileID: 2100000, guid: bc5fbdbd0ec2fce478bca8d52273fe35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pista
+    second: {fileID: 2100000, guid: 6584b41c5eb48e6499f2afd8f2b4a56c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Plantas_Aquaticas
+    second: {fileID: 2100000, guid: 28d1ac47f40c0294dbb03b8a550a69fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PosteLuz_mat
+    second: {fileID: 2100000, guid: a10de960b6ef6b84a8b3081253f94ed6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_A_mat
+    second: {fileID: 2100000, guid: 75501489168b23a43a76d573430d35f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_C_mat
+    second: {fileID: 2100000, guid: 4d250f8a12e55814a85cdf5f60ed0293, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_C_mat1
+    second: {fileID: 2100000, guid: 3d1215ac8a684664891d1ff3480f8a21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_D_mat
+    second: {fileID: 2100000, guid: be86dff8d5ec0aa4f8728e04c1e70037, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_K_mat
+    second: {fileID: 2100000, guid: 913c522a3bbb5054fbd3356efb0d5ebc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Predio_L_mat
+    second: {fileID: 2100000, guid: a5c765d6e6bebf64eba537af9364cff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rede_TranparentFade_mat
+    second: {fileID: 2100000, guid: 2c124300f7a96134ca33caa63989aacd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: White
+    second: {fileID: 2100000, guid: 8a1f3e5a5f825bb41a51a97568aa675e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lambert65
+    second: {fileID: 2100000, guid: 720fc1fa1a1b8394ea406d5dad4724ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pasted__New_Material
+    second: {fileID: 2100000, guid: b0260be6a48a9084d8b6c9cf571652b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pasted__New_Material_1
+    second: {fileID: 2100000, guid: 3c43d1f163a75a64d927e2d2d3e6c8a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pasted__New_Material_2
+    second: {fileID: 2100000, guid: 4a25f4036774cdc48b3809ebc25838fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pasted__New_Material_3
+    second: {fileID: 2100000, guid: 99fb8fec81c1b5240adaad101a3311df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface1
+    second: {fileID: 2100000, guid: 01b14444d6082684288b344ac716bc12, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

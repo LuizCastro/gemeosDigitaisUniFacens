@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MR_Maquete.unity
+    guid: 5d477a3ffb6bfa54896c2e660947228b
+  m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 4e12005f0c9782948ad9a8945aceee5b, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: ba85badb5739f0f4b9b7db7ebd5b3861, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 19b506b935b63064dad069e6a38105a8, type: 2}
+  m_UseUCBPForAssetBundles: 0
