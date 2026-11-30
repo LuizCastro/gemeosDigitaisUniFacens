@@ -5,14 +5,15 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Coloca a letra de cada prédio (A, B, C...) na fachada, no lugar exato das placas originais do modelo
-/// (material "Letras_Predios_mat", cuja textura não veio). Usa TextMeshPro 3D, filho de Modelo_Campus.
+/// Coloca a letra de cada prédio (A, B, C...) num rótulo flutuando acima do telhado, sempre virado para quem olha.
+/// Os prédios com letra são os que têm a placa original do modelo ("Letras_Predios_mat"); as placas da fachada ficam ocultas.
 /// Menu: Gemeo Digital > Maquete > Letras dos prédios
 /// </summary>
 public static class BuildingLetters
 {
     public static Color LetterColor = Color.white;   // branco sobre a placa circular azul
-    public static float Scale = 0.5f;                // tamanho em relação à placa original do modelo
+    public static float LabelSize = 0.08f;           // diâmetro do rótulo (unidades do modelo; prédios têm ~0,2 de altura)
+    public static float FloatHeight = 0.04f;         // altura do rótulo acima do telhado
     const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
     [MenuItem("Gemeo Digital/Maquete/Letras dos prédios")]
@@ -38,32 +39,33 @@ public static class BuildingLetters
             var pts = mesh.GetIndices(s).Distinct().Select(i => model.InverseTransformPoint(r.transform.TransformPoint(v[i]))).ToList();
             if (pts.Count < 3) continue;
 
-            Vector3 c = Vector3.zero; foreach (var p in pts) c += p; c /= pts.Count;
-            var n = Vector3.Cross(pts[1] - pts[0], pts[2] - pts[0]).normalized;
-            var center = model.InverseTransformPoint(r.bounds.center);
-            if (Vector3.Dot(n, c - center) < 0) n = -n;     // normal para fora do prédio
-            n.y = 0; n.Normalize();
-            float size = 0f; foreach (var p in pts) size = Mathf.Max(size, Mathf.Abs(p.y - c.y) * 2f);
-            size *= Scale;
-
             string letter = r.name.Substring("Predio_".Length);
 
-            // placa circular própria (a original, bem maior, fica oculta)
+            // Rótulo flutuando acima do telhado, sempre virado para quem olha (FaceCamera)
+            var b = r.bounds;
+            var top = model.InverseTransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));
+            float size = LabelSize;
+            var label = new GameObject("Rotulo_" + letter);
+            label.transform.SetParent(root, false);
+            label.transform.localPosition = top + Vector3.up * (FloatHeight + size * 0.5f);
+            label.AddComponent<FaceCamera>();
+
+            // disco azul (eixo do cilindro apontando para a câmera)
             var plate = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            plate.name = "Placa_" + letter;
+            plate.name = "Placa";
             Object.DestroyImmediate(plate.GetComponent<Collider>());
-            plate.transform.SetParent(root, false);
-            plate.transform.localPosition = c + n * 0.0004f;
-            plate.transform.localRotation = Quaternion.FromToRotation(Vector3.up, n);
-            plate.transform.localScale = new Vector3(size * 1.15f, 0.0003f, size * 1.15f);
+            plate.transform.SetParent(label.transform, false);
+            plate.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            plate.transform.localScale = new Vector3(size, 0.0006f, size);
             var pr = plate.GetComponent<MeshRenderer>();
             pr.sharedMaterial = PlateMaterial();
             pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var go = new GameObject("Letra_" + letter);
-            go.transform.SetParent(root, false);
-            go.transform.localPosition = c + n * 0.0009f;
-            go.transform.localRotation = Quaternion.LookRotation(-n, Vector3.up); // frente do texto voltada para fora
+            // letra branca na frente do disco
+            var go = new GameObject("Letra");
+            go.transform.SetParent(label.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0f, -0.0008f);
+            size *= 0.8f;
 
             var tmp = go.AddComponent<TextMeshPro>();
             if (font) tmp.font = font;
@@ -79,7 +81,7 @@ public static class BuildingLetters
         }
         HideOriginalPlates(model);
         EditorSceneManager.MarkSceneDirty(model.gameObject.scene);
-        Debug.Log($"[BuildingLetters] {count} letras colocadas (escala {Scale}).");
+        Debug.Log($"[BuildingLetters] {count} rótulos flutuantes colocados.");
     }
 
     static Material PlateMaterial()
