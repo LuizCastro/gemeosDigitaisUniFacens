@@ -165,7 +165,7 @@ public static class TrafficGenerator
         return m;
     }
 
-    static int Pick(System.Random rng)
+    internal static int Pick(System.Random rng)
     {
         double r = rng.NextDouble(), acc = 0;
         for (int i = 0; i < CarGenerator.VehicleModels.Length; i++) { acc += CarGenerator.VehicleModels[i].weight; if (r <= acc) return i; }
@@ -293,7 +293,7 @@ public static class TrafficGenerator
     }
 
     /// <summary>Cria (ou reaproveita) a malha de um carro: modelo v com a cor de lataria escolhida.</summary>
-    static Mesh BakeCar(List<CarGenerator.PartMesh> parts, float length, int v, int color, out Material[] mats)
+    internal static Mesh BakeCar(List<CarGenerator.PartMesh> parts, float length, int v, int color, out Material[] mats)
     {
         mats = null;
         if (parts == null || parts.Count == 0 || length <= 0) return null;

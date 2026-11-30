@@ -16,6 +16,7 @@ public static class CarGenerator
     const string MatFolder = "Assets/Models/Maquete/Materials";
 
     public static int Seed = 7;
+    public static int DynamicCount = 12;   // vagas com carros que chegam/saem com a rotina do campus
     public static float Occupancy = 0.65f;
 
     // Tamanho do carro em unidades do modelo. Escala derivada das vagas em diagonal:
@@ -84,9 +85,18 @@ public static class CarGenerator
             }
         }
 
+        // Reserva algumas vagas "vivas" (carros que chegam e vão embora com a rotina do campus)
+        var dynamic = new List<(Vector3 pos, Vector2 dir, float gap, int color)>();
+        if (DynamicCount > 0 && cars.Count > DynamicCount)
+        {
+            int step = cars.Count / DynamicCount;
+            for (int i = cars.Count - 1; i >= 0 && dynamic.Count < DynamicCount; i -= step) { dynamic.Add(cars[i]); cars.RemoveAt(i); }
+        }
+
         Build(model, cars, rng);
+        DynamicParkingBuilder.Build(model, dynamic);
         EditorSceneManager.MarkSceneDirty(modelGo.scene);
-        Debug.Log($"[CarGenerator] {dividers.Count} divisórias, {stalls.Count} vagas, {cars.Count} carros.");
+        Debug.Log($"[CarGenerator] {dividers.Count} divisórias, {stalls.Count} vagas, {cars.Count} carros fixos + {dynamic.Count} vagas vivas.");
     }
 
     // Adiciona o carro só se o retângulo dele (com folga) não encostar em nenhum outro.

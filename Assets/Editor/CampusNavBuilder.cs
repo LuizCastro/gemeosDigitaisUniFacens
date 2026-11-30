@@ -135,6 +135,16 @@ public static class CampusNavBuilder
         var park = Enumerable.Range(0, fNodes.Count).Where(i => fKinds[i] == 3).ToList();
         life.parkSpots = Enumerable.Range(0, Mathf.Min(25, park.Count)).Select(_ => park[rng.Next(park.Count)]).Distinct().ToList();
 
+        // vagas vivas: ponto onde o motorista desce/entra no carro
+        var parkingT = model.Find("Estacionamento_Vivo");
+        var parkingLife = parkingT ? parkingT.GetComponent<ParkingLife>() : null;
+        life.parking = parkingLife;
+        if (parkingLife)
+        {
+            foreach (var st in parkingLife.stalls) st.navNode = Nearest(st.parkedPos, i => fKinds[i] == 1 || fKinds[i] == 0);
+            EditorUtility.SetDirty(parkingLife);
+        }
+
         // pessoas controladas pela rotina (desliga o vai-e-vem simples)
         life.people = new List<Transform>();
         foreach (Transform p in people)

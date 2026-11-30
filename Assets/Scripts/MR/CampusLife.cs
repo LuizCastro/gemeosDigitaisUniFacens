@@ -26,6 +26,8 @@ public class CampusLife : MonoBehaviour
 
     [Header("Pessoas")]
     public List<Transform> people = new List<Transform>();
+    [Tooltip("Vagas vivas: alguns alunos/professores chegam e vão embora de carro")]
+    public ParkingLife parking;
     [Range(0, 1)] public float professorShare = 0.1f;
 
     [Header("Grade horária (horas decimais)")]
@@ -39,8 +41,8 @@ public class CampusLife : MonoBehaviour
     public float walkSpeedMs = 1.3f;
     const float M = 0.0129f;
 
-    enum State { Away, Walking, Inside, Idle, Talking }
-    enum Goal { None, ToClass, ToBreakSpot, ToExit, ToOtherBuilding }
+    enum State { Away, Walking, Inside, Idle, Talking, WaitingCar }
+    enum Goal { None, ToClass, ToBreakSpot, ToExit, ToOtherBuilding, ToCar }
 
     class Agent
     {
@@ -53,6 +55,7 @@ public class CampusLife : MonoBehaviour
         public bool didBreak, arrived;
         public int talkWith = -1;
         public float speed, phase;
+        public int car = -1;      // índice da vaga viva (motorista) ou -1
     }
 
     readonly List<Agent> _agents = new List<Agent>();
@@ -80,6 +83,16 @@ public class CampusLife : MonoBehaviour
             _agents.Add(a);
         }
         TrafficController.PedestrianNear = PedestrianNear;
+        // motoristas: um por vaga viva, espalhados entre os períodos
+        if (parking && _agents.Count > 0)
+        {
+            int step = Mathf.Max(1, _agents.Count / Mathf.Max(1, parking.stalls.Count));
+            for (int s = 0; s < parking.stalls.Count; s++)
+            {
+                int idx = (s * step + 3) % _agents.Count;
+                if (parking.stalls[s].navNode >= 0) _agents[idx].car = s;
+            }
+        }
         float h = Hour();
         foreach (var a in _agents) PlanDay(a, h, true);
     }
@@ -104,6 +117,7 @@ public class CampusLife : MonoBehaviour
             // estado coerente com a hora atual ao iniciar
             if (h >= a.arriveAt && h < a.leaveAt) { a.arrived = true; SetInside(a, a.classroom); if (!a.professor && InBreak(a, h)) a.didBreak = false; }
             else SetAway(a);
+            if (a.car >= 0 && parking) { if (a.state == State.Inside) parking.SetParked(a.car); else parking.SetEmpty(a.car); }
         }
     }
 
@@ -128,7 +142,16 @@ public class CampusLife : MonoBehaviour
             switch (a.state)
             {
                 case State.Away:
-                    if (!a.arrived && h >= a.arriveAt && h < a.leaveAt)
+                    if (a.car >= 0 && parking && !a.arrived && h >= a.arriveAt - parking.DriveHours(a.car) && h < a.leaveAt)
+                    {
+                        // chega de carro: o carro entra pela portaria e estaciona; o motorista desce
+                        a.arrived = true;
+                        a.state = State.WaitingCar;
+                        var agent = a;
+                        parking.Arrive(a.car, () => StartTrip(agent, parking.stalls[agent.car].navNode, agent.classroom, Goal.ToClass));
+                        break;
+                    }
+                    if (a.car < 0 && !a.arrived && h >= a.arriveAt && h < a.leaveAt)
                     {
                         a.arrived = true;
                         int from = entrances.Count > 0 ? entrances[_rng.Next(entrances.Count)] : a.classroom;
@@ -137,7 +160,7 @@ public class CampusLife : MonoBehaviour
                     break;
 
                 case State.Inside:
-                    if (h >= a.leaveAt) { StartTrip(a, a.home, entrances.Count > 0 ? entrances[_rng.Next(entrances.Count)] : a.home, Goal.ToExit); break; }
+                    if (h >= a.leaveAt) { Leave(a, a.home); break; }
                     if (!a.professor)
                     {
                         var p = periods[a.period];
@@ -164,7 +187,7 @@ public class CampusLife : MonoBehaviour
                     break;
 
                 case State.Idle:
-                    if (h >= a.leaveAt) { StartTrip(a, a.path.Count > 0 ? a.path[a.path.Count - 1] : a.home, entrances[0], Goal.ToExit); break; }
+                    if (h >= a.leaveAt) { Leave(a, a.path.Count > 0 ? a.path[a.path.Count - 1] : a.home); break; }
                     if (h >= a.idleUntil) StartTrip(a, a.path.Count > 0 ? a.path[a.path.Count - 1] : a.home, a.classroom, Goal.ToClass);
                     else Face(a, Mathf.Sin((Time.time + a.phase) * 0.3f));
                     break;
@@ -210,6 +233,11 @@ public class CampusLife : MonoBehaviour
             case Goal.ToClass: SetInside(a, a.classroom); break;
             case Goal.ToOtherBuilding: a.home = a.path[a.path.Count - 1]; SetInside(a, a.home); break;
             case Goal.ToExit: SetAway(a); break;
+            case Goal.ToCar:
+                // entra no carro: some, e o carro sai de ré da vaga e vai embora pela portaria
+                SetAway(a);
+                if (parking && a.car >= 0) parking.Depart(a.car);
+                break;
             case Goal.ToBreakSpot:
                 a.state = State.Idle;
                 float end = a.professor ? h + R(0.2f, 0.5f) : Mathf.Min(periods[a.period].breakEnd - 0.03f, h + R(0.1f, 0.3f));
@@ -229,6 +257,12 @@ public class CampusLife : MonoBehaviour
         a.t.localPosition = nodes[a.path[0]];
         a.state = State.Walking;
         Show(a, true);
+    }
+
+    void Leave(Agent a, int from)
+    {
+        if (a.car >= 0 && parking && parking.IsParked(a.car)) StartTrip(a, from, parking.stalls[a.car].navNode, Goal.ToCar);
+        else StartTrip(a, from, entrances.Count > 0 ? entrances[_rng.Next(entrances.Count)] : from, Goal.ToExit);
     }
 
     void SetInside(Agent a, int door) { a.state = State.Inside; a.home = door; a.t.localPosition = nodes[door]; Show(a, false); }
