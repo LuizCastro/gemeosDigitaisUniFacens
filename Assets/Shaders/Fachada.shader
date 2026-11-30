@@ -63,6 +63,10 @@ Shader "Facens/Fachada"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            // Globais definidos pelo DayNightController (0 = dia, 1 = noite)
+            float _FacensNight;
+            half4 _FacensWindowColor;
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -107,6 +111,7 @@ Shader "Facens/Fachada"
                 float3 nOS = normalize(i.normalOS);
                 half3 albedo = _BaseColor.rgb;
                 half smooth = _Smoothness;
+                half windowLight = 0;
 
                 if (nOS.y > _RoofThreshold)
                 {
@@ -126,6 +131,12 @@ Shader "Facens/Fachada"
 
                         albedo = lerp(albedo, _GlassColor.rgb, glass);
                         smooth = lerp(smooth, _GlassSmoothness, glass);
+
+                        // À noite, parte das janelas acende (sorteio estável por andar/coluna/prédio)
+                        float floorIdx = floor(h / max(_FloorHeight, 1e-4));
+                        float colIdx = floor(dot(i.positionOS, t) / max(_MullionSpacing, 1e-4));
+                        float rnd = frac(sin(dot(float3(floorIdx, colIdx, _BaseY * 137.0), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+                        windowLight = glass * step(0.45, rnd) * _FacensNight;
                     }
                 }
 
@@ -140,6 +151,7 @@ Shader "Facens/Fachada"
                 float3 halfDir = normalize(mainLight.direction + viewDir);
                 half spec = pow(saturate(dot(n, halfDir)), exp2(10 * smooth + 1)) * smooth;
                 color += mainLight.color * spec * atten * 0.5;
+                color += _FacensWindowColor.rgb * windowLight; // janelas acesas (emissivo)
 
                 color = MixFog(color, i.fogFactor);
                 return half4(color, 1);

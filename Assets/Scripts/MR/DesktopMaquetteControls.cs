@@ -105,6 +105,16 @@ public class DesktopMaquetteControls : MonoBehaviour
             maquete.SetPositionAndRotation(_startPos, _startRot);
             maquete.localScale = _startScale;
         }
+        // Horário da maquete: [ e ] ajustam 1 hora, T = hora real, L = dia acelerado
+        var dn = FindFirstObjectByType<DayNightController>();
+        if (dn && kb != null)
+        {
+            if (kb.leftBracketKey.wasPressedThisFrame) dn.SetManualHour(dn.CurrentHour - 1f);
+            if (kb.rightBracketKey.wasPressedThisFrame) dn.SetManualHour(dn.CurrentHour + 1f);
+            if (kb.tKey.wasPressedThisFrame) dn.mode = DayNightController.Mode.HoraReal;
+            if (kb.lKey.wasPressedThisFrame) dn.mode = DayNightController.Mode.Acelerado;
+        }
+
         if (kb != null && kb.escapeKey.wasPressedThisFrame)
         {
             var panel = FindFirstObjectByType<CameraFeedPanel>();
