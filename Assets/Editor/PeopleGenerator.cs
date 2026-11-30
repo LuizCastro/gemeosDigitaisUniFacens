@@ -19,11 +19,12 @@ public static class PeopleGenerator
     static readonly string[] PantsHex = { "3B5A85", "1F2124", "B9A07A", "5F6368" }; // jeans, preto, cáqui, cinza
     static readonly string[] HairHex = { "1A1410", "3B2A1E", "6B4A2B", "C9A465" };  // preto, castanho escuro, castanho, loiro
 
-    static readonly HashSet<string> Walkable = new HashSet<string> { "Calssada_Interno", "Calssada_Externa", "Chao_Saida2" };
+    internal static readonly HashSet<string> Walkable = new HashSet<string> { "Calssada_Interno", "Calssada_Externa", "Chao_Saida2" };
 
     public static int Seed = 11;
     public static int Pedestrians = 140;
     public static int RealPeopleCount = 1000; // pedestres que usam as pessoas escaneadas (Renderpeople); 1000 = todos
+    public static bool IncludeStaticFootball = false; // jogadores parados (substituídos pela partida animada do FootballGenerator)
 
     static readonly string[] ShirtHex = { "D94B3D", "2E6FB7", "F2F2F2", "2B2B2B", "E8B33A", "3C8D5A", "8E44AD", "E67E22", "95A5A6" };
     static readonly string[] SkinHex = { "F1C27D", "C68642", "8D5524", "E0AC69" };
@@ -107,7 +108,7 @@ public static class PeopleGenerator
         // ---------- Futebol ----------
         Vector3 ball = Vector3.zero;
         var campo = model.Find("Campo_de_Futebol");
-        if (campo)
+        if (campo && IncludeStaticFootball)
         {
             // Espaço local do campo. O gramado fica em y = 0 (o topo da caixa inclui as traves).
             // A linha de fundo fica em |x| = 0,170 (boca do gol); laterais em |z| = 0,118.
@@ -131,7 +132,7 @@ public static class PeopleGenerator
             }
         }
 
-        Build(model, people, ball, campo != null);
+        Build(model, people, ball, campo != null && IncludeStaticFootball);
 
         // Pessoas escaneadas: um objeto por pessoa (Mesh LOD escolhe o detalhe pela distância)
         var parent = model.Find("Pessoas");
@@ -155,7 +156,7 @@ public static class PeopleGenerator
 
     static float Yaw(Vector3 d) => d.sqrMagnitude < 1e-10f ? 0f : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
 
-    static bool Hit(Transform model, float x, float z, float top, List<MeshCollider> cols, Dictionary<MeshCollider, int[]> map, out Vector3 local, out string matName)
+    internal static bool Hit(Transform model, float x, float z, float top, List<MeshCollider> cols, Dictionary<MeshCollider, int[]> map, out Vector3 local, out string matName)
     {
         local = default; matName = null;
         var origin = model.TransformPoint(new Vector3(x, top, z));

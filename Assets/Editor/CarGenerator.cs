@@ -27,7 +27,7 @@ public static class CarGenerator
     const float DividerMinLen = 0.08f, DividerMaxLen = 0.13f, DividerMaxWidth = 0.02f;
     const float StallMinGap = 0.05f, StallMaxGap = 0.09f;
 
-    static readonly (string name, string hex, float weight)[] BodyColors =
+    internal static readonly (string name, string hex, float weight)[] BodyColors =
     {
         ("Carro_Branco", "EDEDED", 0.30f),
         ("Carro_Prata", "B5B9BD", 0.25f),
@@ -307,14 +307,14 @@ public static class CarGenerator
 
     // ---------- Modelos de carro (Rgsdev, CC0) ----------
     const string VehicleFolder = "Assets/ThirdParty/Rgsdev_Vehicles/";
-    static readonly (string file, float weight)[] VehicleModels =
+    internal static readonly (string file, float weight)[] VehicleModels =
     {
         ("Hatchback", 0.32f), ("Sedan", 0.30f), ("SUV", 0.20f), ("Pickup", 0.10f), ("Van", 0.08f),
     };
 
     // Categorias de material (além das cores de lataria)
-    enum Part { Trim, White, Glass, RearLight, HeadLight, Tire, Wheel }
-    static readonly (Part part, string name, string hex, float smooth)[] PartMats =
+    internal enum Part { Trim, White, Glass, RearLight, HeadLight, Tire, Wheel }
+    internal static readonly (Part part, string name, string hex, float smooth)[] PartMats =
     {
         (Part.Trim, "Carro_Detalhe_Preto", "1E1F21", 0.4f),
         (Part.White, "Carro_Detalhe_Claro", "D9D9D9", 0.4f),
@@ -325,9 +325,9 @@ public static class CarGenerator
         (Part.Wheel, "Carro_Roda", "A7AAB0", 0.6f),
     };
 
-    struct PartMesh { public Mesh mesh; public int sub; public Matrix4x4 local; public int category; } // category: -1 = lataria
+    internal struct PartMesh { public Mesh mesh; public int sub; public Matrix4x4 local; public int category; } // category: -1 = lataria
 
-    static List<List<PartMesh>> LoadVehicles(out float[] lengths)
+    internal static List<List<PartMesh>> LoadVehicles(out float[] lengths)
     {
         var list = new List<List<PartMesh>>();
         lengths = new float[VehicleModels.Length];
@@ -428,7 +428,7 @@ public static class CarGenerator
         AssetDatabase.SaveAssets();
     }
 
-    static Material Mat(string name, string hex, float smooth)
+    internal static Material Mat(string name, string hex, float smooth)
     {
         string path = MatFolder + "/" + name + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
