@@ -305,54 +305,116 @@ public static class CarGenerator
         return stalls;
     }
 
+    // ---------- Modelos de carro (Rgsdev, CC0) ----------
+    const string VehicleFolder = "Assets/ThirdParty/Rgsdev_Vehicles/";
+    static readonly (string file, float weight)[] VehicleModels =
+    {
+        ("Hatchback", 0.32f), ("Sedan", 0.30f), ("SUV", 0.20f), ("Pickup", 0.10f), ("Van", 0.08f),
+    };
+
+    // Categorias de material (além das cores de lataria)
+    enum Part { Trim, White, Glass, RearLight, HeadLight, Tire, Wheel }
+    static readonly (Part part, string name, string hex, float smooth)[] PartMats =
+    {
+        (Part.Trim, "Carro_Detalhe_Preto", "1E1F21", 0.4f),
+        (Part.White, "Carro_Detalhe_Claro", "D9D9D9", 0.4f),
+        (Part.Glass, "Carro_Vidro", "1C2630", 0.9f),
+        (Part.RearLight, "Carro_Lanterna", "7A0A0A", 0.6f),
+        (Part.HeadLight, "Carro_Farol", "DDE3EA", 0.8f),
+        (Part.Tire, "Carro_Pneu", "141414", 0.1f),
+        (Part.Wheel, "Carro_Roda", "A7AAB0", 0.6f),
+    };
+
+    struct PartMesh { public Mesh mesh; public int sub; public Matrix4x4 local; public int category; } // category: -1 = lataria
+
+    static List<List<PartMesh>> LoadVehicles(out float[] lengths)
+    {
+        var list = new List<List<PartMesh>>();
+        lengths = new float[VehicleModels.Length];
+        for (int v = 0; v < VehicleModels.Length; v++)
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(VehicleFolder + VehicleModels[v].file + ".fbx");
+            var parts = new List<PartMesh>();
+            if (!go) { list.Add(parts); continue; }
+            var root = go.transform;
+            Bounds b = default; bool init = false;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r = mf.GetComponent<MeshRenderer>();
+                var m = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                for (int s = 0; s < mf.sharedMesh.subMeshCount; s++)
+                {
+                    string mat = s < r.sharedMaterials.Length && r.sharedMaterials[s] ? r.sharedMaterials[s].name.ToLower() : "";
+                    int cat;
+                    if (mat.Contains("window")) cat = (int)Part.Glass;
+                    else if (mat.Contains("rear light")) cat = (int)Part.RearLight;
+                    else if (mat.Contains("headlight")) cat = (int)Part.HeadLight;
+                    else if (mat.Contains("tire")) cat = (int)Part.Tire;
+                    else if (mat.Contains("wheel")) cat = (int)Part.Wheel;
+                    else if (mat.Contains("body black")) cat = (int)Part.Trim;
+                    else if (mat.Contains("body white")) cat = (int)Part.White;
+                    else cat = -1; // lataria (recebe a cor sorteada)
+                    parts.Add(new PartMesh { mesh = mf.sharedMesh, sub = s, local = m, category = cat });
+                }
+                var wb = mf.sharedMesh.bounds;
+                foreach (var cx in new[] { -1f, 1f }) foreach (var cy in new[] { -1f, 1f }) foreach (var cz in new[] { -1f, 1f })
+                {
+                    var p = m.MultiplyPoint3x4(wb.center + Vector3.Scale(wb.extents, new Vector3(cx, cy, cz)));
+                    if (!init) { b = new Bounds(p, Vector3.zero); init = true; } else b.Encapsulate(p);
+                }
+            }
+            // centraliza no chão: origem no centro da base do carro
+            var recenter = Matrix4x4.Translate(new Vector3(-b.center.x, -b.min.y, -b.center.z));
+            for (int i = 0; i < parts.Count; i++) { var pm = parts[i]; pm.local = recenter * pm.local; parts[i] = pm; }
+            lengths[v] = b.size.z;
+            list.Add(parts);
+        }
+        return list;
+    }
+
     static void Build(Transform model, List<(Vector3 pos, Vector2 dir, float gap, int color)> cars, System.Random rng)
     {
-        var verts = new List<Vector3>();
-        var normals = new List<Vector3>();
-        var bodyTris = new List<int>[BodyColors.Length];
-        for (int i = 0; i < bodyTris.Length; i++) bodyTris[i] = new List<int>();
-        var glassTris = new List<int>();
-        var tireTris = new List<int>();
+        var vehicles = LoadVehicles(out var lengths);
+        var bodyCI = new List<CombineInstance>[BodyColors.Length];
+        for (int i = 0; i < bodyCI.Length; i++) bodyCI[i] = new List<CombineInstance>();
+        var partCI = new List<CombineInstance>[PartMats.Length];
+        for (int i = 0; i < partCI.Length; i++) partCI[i] = new List<CombineInstance>();
 
         foreach (var c in cars)
         {
-            float w = CarWidth;                 // largura do carro
-            float l = CarLength;                // comprimento
-            float u = CarWidth / 1.9f;          // 1 metro na escala do carro
-            float gap = u * 7f;                 // base para os detalhes abaixo (mantém as proporções)
-            float hBody = u * 0.8f;             // altura da carroceria
-            float hCab = u * 0.6f;              // altura da cabine
-            float clearance = u * 0.2f;
-            var fwd = new Vector3(c.dir.x, 0, c.dir.y);
-            var right = Vector3.Cross(Vector3.up, fwd);
-            var basePos = c.pos + Vector3.up * 0.0005f;
+            // sorteia o modelo pelos pesos
+            double r = rng.NextDouble(), acc = 0; int v = 0;
+            for (int i = 0; i < VehicleModels.Length; i++) { acc += VehicleModels[i].weight; if (r <= acc) { v = i; break; } }
+            var parts = vehicles[v];
+            if (parts.Count == 0 || lengths[v] <= 0) continue;
 
-            // rodas (4 blocos escuros)
-            float wr = u * 0.33f;
-            foreach (var sx in new[] { -1f, 1f })
-            foreach (var sz in new[] { -1f, 1f })
+            float scale = CarLength / lengths[v];
+            var fwd = new Vector3(c.dir.x, 0, c.dir.y).normalized;
+            var trs = Matrix4x4.TRS(c.pos + Vector3.up * 0.0003f, Quaternion.LookRotation(fwd, Vector3.up), Vector3.one * scale);
+            foreach (var p in parts)
             {
-                var wc = basePos + right * (sx * (w * 0.5f - wr * 0.45f)) + fwd * (sz * l * 0.32f) + Vector3.up * wr;
-                AddBox(verts, normals, tireTris, wc, right, fwd, wr * 0.9f, wr * 2f, wr * 2f);
+                var ci = new CombineInstance { mesh = p.mesh, subMeshIndex = p.sub, transform = trs * p.local };
+                if (p.category < 0) bodyCI[c.color].Add(ci);
+                else partCI[p.category].Add(ci);
             }
-            // carroceria
-            var bc = basePos + Vector3.up * (clearance + hBody * 0.5f);
-            AddBox(verts, normals, bodyTris[c.color], bc, right, fwd, w, hBody, l);
-            // cabine (vidro) um pouco recuada
-            var cc = basePos + Vector3.up * (clearance + hBody + hCab * 0.5f) - fwd * (l * 0.05f);
-            AddBox(verts, normals, glassTris, cc, right, fwd, w * 0.86f, hCab, l * 0.52f);
-            // teto na cor do carro
-            var rc = basePos + Vector3.up * (clearance + hBody + hCab + gap * 0.01f) - fwd * (l * 0.05f);
-            AddBox(verts, normals, bodyTris[c.color], rc, right, fwd, w * 0.88f, gap * 0.02f, l * 0.5f);
         }
 
+        // Um submesh por material: cores de lataria + peças
+        var groups = new List<CombineInstance>();
+        var mats = new List<Material>();
+        void AddGroup(List<CombineInstance> list, Material mat)
+        {
+            if (list.Count == 0) return;
+            var gm = new Mesh { indexFormat = IndexFormat.UInt32 };
+            gm.CombineMeshes(list.ToArray(), true, true);
+            groups.Add(new CombineInstance { mesh = gm, transform = Matrix4x4.identity });
+            mats.Add(mat);
+        }
+        for (int i = 0; i < BodyColors.Length; i++) AddGroup(bodyCI[i], Mat(BodyColors[i].name, BodyColors[i].hex, 0.6f));
+        for (int i = 0; i < PartMats.Length; i++) AddGroup(partCI[i], Mat(PartMats[i].name, PartMats[i].hex, PartMats[i].smooth));
+
         var mesh = new Mesh { name = "Carros", indexFormat = IndexFormat.UInt32 };
-        mesh.SetVertices(verts);
-        mesh.SetNormals(normals);
-        mesh.subMeshCount = BodyColors.Length + 2;
-        for (int i = 0; i < BodyColors.Length; i++) mesh.SetTriangles(bodyTris[i], i);
-        mesh.SetTriangles(glassTris, BodyColors.Length);
-        mesh.SetTriangles(tireTris, BodyColors.Length + 1);
+        mesh.CombineMeshes(groups.ToArray(), false, false);
         mesh.RecalculateBounds();
 
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
@@ -362,12 +424,7 @@ public static class CarGenerator
         var go = new GameObject("Carros");
         go.transform.SetParent(model, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var mr = go.AddComponent<MeshRenderer>();
-        var mats = new Material[BodyColors.Length + 2];
-        for (int i = 0; i < BodyColors.Length; i++) mats[i] = Mat(BodyColors[i].name, BodyColors[i].hex, 0.6f);
-        mats[BodyColors.Length] = Mat("Carro_Vidro", "1C2630", 0.9f);
-        mats[BodyColors.Length + 1] = Mat("Carro_Pneu", "141414", 0.1f);
-        mr.sharedMaterials = mats;
+        go.AddComponent<MeshRenderer>().sharedMaterials = mats.ToArray();
         AssetDatabase.SaveAssets();
     }
 
