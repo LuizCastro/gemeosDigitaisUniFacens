@@ -3,6 +3,36 @@
 Instruções para assistentes de IA (Claude Code, Codex, Cursor etc.) que trabalham neste repositório.
 Para humanos, a documentação completa está no [README.md](README.md).
 
+## Metodologia de trabalho: Planejar → Aceite → Executar → Verificar → Registrar
+Este projeto usa um ciclo explícito. O objetivo é que o usuário decida *o quê* e *como* antes de qualquer alteração na cena ou nos assets: mudanças no Unity são caras de desfazer (cena salva, malhas regeneradas, commits publicados).
+
+1. **Planejar (modo planejamento).** Para qualquer mudança que não seja trivial (mais de um arquivo, regenerar algo, mexer na cena, adicionar asset ou pacote), comece em **modo planejamento**. No Claude Code, o modo planejamento é ativado com `Shift+Tab` até aparecer *plan mode*.
+   - Só leia, investigue (código, cena via MCP somente-leitura, screenshots) e monte o plano com a skill **`planejar-mudanca`**.
+   - Não altere arquivos, a cena nem o Git nesta etapa.
+2. **Aceite.** Apresente o plano e **espere o aceite explícito** do usuário ("pode", "ok", "aprovado").
+   - Se o usuário ajustar o plano, refaça o plano.
+   - Aceite de um plano não vale para outro.
+   - Perguntas e respostas curtas ("o que é isso?", "por que ficou assim?") não precisam de plano: responda e, se surgir uma mudança, proponha o plano.
+3. **Executar (modo normal).** Só depois do aceite, saia do modo planejamento e execute **exatamente o escopo aprovado**.
+   - Se descobrir algo que muda o escopo (por exemplo, a geometria não é a esperada ou uma licença é desconhecida), pare, explique e peça um novo aceite.
+   - Para operar o Editor, siga a skill **`unity-mcp`**.
+4. **Verificar.** Confirme o resultado com evidência: console sem erros, screenshot e, quando houver comportamento, teste no Play (entrando e saindo pelo MCP).
+   - Diga claramente o que foi e o que não foi verificado.
+   - Nunca declare "funciona" sem ter visto.
+5. **Registrar.**
+   - Restaure o estado (escala da maquete 0,1513 e `DayNight` em HoraReal) e salve a cena fora do Play.
+   - Atualize o **[TODO.md](TODO.md)** e, se mudar algo de uso, o README.
+   - Faça commit e push quando o usuário pedir (ou quando ele já tiver pedido para "salvar e publicar" esse trabalho).
+
+**Skills do projeto** (em `.claude/skills/`):
+
+| Skill | Use quando |
+|---|---|
+| `planejar-mudanca` | Antes de qualquer mudança não trivial: modelo do plano para aceite |
+| `unity-mcp` | Para operar o Editor do Unity pelo MCP (ler, alterar a cena, Play, screenshots, salvar) |
+| `regenerar-maquete` | Para refazer árvores, carros, pessoas, trânsito, rotina, letras etc. |
+| `preparar-entrega` | Para gerar os arquivos da entrega (zip das 3 pastas, PDF, remover o MCP) |
+
 ## Projeto
 - Maquete do campus **FACENS** em **Realidade Mista** (Meta Quest, passthrough), em **Unity 6000.3.29f1** com URP 17.3.
 - Requisitos da Fase 1:

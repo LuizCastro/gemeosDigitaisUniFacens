@@ -30,3 +30,6 @@ crashlytics-buildid.txt
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code: configurações locais (pessoais) não vão para o repositório
+.claude/settings.local.json
