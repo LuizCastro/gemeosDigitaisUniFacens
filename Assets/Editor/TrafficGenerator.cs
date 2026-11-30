@@ -48,6 +48,13 @@ public static class TrafficGenerator
         if (!AssetDatabase.IsValidFolder(MeshFolder)) AssetDatabase.CreateFolder("Assets/Models/Maquete", "Veiculos");
         var rng = new System.Random(5);
         float speed = SpeedKmh / 3.6f * M;
+        var ctrl = root.gameObject.AddComponent<TrafficController>();
+        ctrl.ring = new List<Vector3>(ring);
+        ctrl.speed = speed;
+        ctrl.carLength = CarGenerator.CarLength;
+        ctrl.crosswalks = CrosswalksOnRing(model, ring);
+        var beamMesh = BeamMesh();
+        var beamMat = BeamMaterial();
         for (int i = 0; i < CarCount; i++)
         {
             int v = Pick(rng);
@@ -58,17 +65,104 @@ public static class TrafficGenerator
             car.transform.SetParent(root, false);
             car.AddComponent<MeshFilter>().sharedMesh = mesh;
             car.AddComponent<MeshRenderer>().sharedMaterials = mats;
-            var f = car.AddComponent<PathFollower>();
-            f.points = new List<Vector3>(ring);
-            f.loop = true;
-            f.speed = speed;
-            f.startOffset = (i + (float)rng.NextDouble() * 0.3f) / CarCount;
-            f.turnSpeed = 240f;
+            // facho dos faróis projetado na pista (aparece à noite)
+            var beam = new GameObject("Facho_Farol");
+            beam.transform.SetParent(car.transform, false);
+            beam.AddComponent<MeshFilter>().sharedMesh = beamMesh;
+            var br = beam.AddComponent<MeshRenderer>();
+            br.sharedMaterial = beamMat;
+            br.shadowCastingMode = ShadowCastingMode.Off;
+            br.receiveShadows = false;
+            ctrl.cars.Add(car.transform);
+            ctrl.carStart.Add((i + (float)rng.NextDouble() * 0.3f) / CarCount);
+        }
+
+        // liga os faróis ao ciclo dia/noite
+        var dn = Object.FindFirstObjectByType<DayNightController>();
+        if (dn)
+        {
+            dn.carHeadlights = CarGenerator.Mat("Carro_Farol_Transito", "F2F4F7", 0.8f);
+            dn.carTaillights = CarGenerator.Mat("Carro_Lanterna_Transito", "8A0C0C", 0.6f);
+            dn.carBeam = beamMat;
+            EditorUtility.SetDirty(dn);
         }
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(modelGo.scene);
         Debug.Log($"[TrafficGenerator] Anel com {ring.Count} pontos; {CarCount} carros a {SpeedKmh} km/h.");
+    }
+
+    /// <summary>Centros das faixas de pedestre que cruzam o anel (projetados na linha central).</summary>
+    static List<Vector3> CrosswalksOnRing(Transform model, List<Vector3> ring)
+    {
+        var pts = new List<Vector3>();
+        foreach (var (obj, names) in new[] { ("Pista1", new[] { "Faixa", "Faixa2" }), ("Ground", new[] { "Faixa3" }) })
+        {
+            var t = model.Find(obj); if (!t) continue;
+            var mesh = t.GetComponent<MeshFilter>().sharedMesh; var v = mesh.vertices;
+            var mats = t.GetComponent<MeshRenderer>().sharedMaterials;
+            for (int s = 0; s < mats.Length && s < mesh.subMeshCount; s++)
+            {
+                if (!mats[s] || !names.Contains(mats[s].name)) continue;
+                foreach (var i in new HashSet<int>(mesh.GetIndices(s))) pts.Add(model.InverseTransformPoint(t.TransformPoint(v[i])));
+            }
+        }
+        // agrupa listras próximas em uma faixa só
+        var centers = new List<Vector3>(); var counts = new List<int>();
+        foreach (var p in pts)
+        {
+            int k = -1;
+            for (int c = 0; c < centers.Count; c++) if (new Vector2(centers[c].x - p.x, centers[c].z - p.z).magnitude < 0.11f) { k = c; break; }
+            if (k < 0) { centers.Add(p); counts.Add(1); }
+            else { centers[k] = (centers[k] * counts[k] + p) / (counts[k] + 1); counts[k]++; }
+        }
+        // só as que ficam sobre o anel
+        var result = new List<Vector3>();
+        foreach (var c in centers)
+        {
+            float best = float.MaxValue; Vector3 bp = c;
+            foreach (var r in ring) { float d = new Vector2(r.x - c.x, r.z - c.z).sqrMagnitude; if (d < best) { best = d; bp = r; } }
+            if (Mathf.Sqrt(best) < 0.06f) result.Add(new Vector3(c.x, bp.y, c.z));
+        }
+        return result;
+    }
+
+    // Facho de luz no chão à frente do carro (trapézio com degradê de transparência)
+    static Mesh BeamMesh()
+    {
+        string path = MeshFolder + "/Facho_Farol.asset";
+        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (existing) return existing;
+        float L = CarGenerator.CarLength, y = 0.03f * M;
+        float z0 = L * 0.5f, z1 = L * 0.5f + 9f * M, w0 = 0.85f * M, w1 = 2.6f * M;
+        var mesh = new Mesh { name = "Facho_Farol" };
+        mesh.vertices = new[] { new Vector3(-w0, y, z0), new Vector3(w0, y, z0), new Vector3(w1, y, z1), new Vector3(-w1, y, z1) };
+        mesh.colors = new[] { Color.white, Color.white, new Color(1, 1, 1, 0), new Color(1, 1, 1, 0) };
+        mesh.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+        mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+        mesh.triangles = new[] { 0, 3, 2, 0, 2, 1 };
+        mesh.RecalculateBounds();
+        AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
+    }
+
+    static Material BeamMaterial()
+    {
+        string path = "Assets/Models/Maquete/Materials/Carro_Facho_Farol.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m) return m;
+        m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+        m.SetFloat("_Surface", 1);
+        m.SetFloat("_Blend", 2); // aditivo
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)BlendMode.One);
+        m.SetFloat("_ZWrite", 0);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = 3000;
+        m.SetColor("_BaseColor", new Color(1f, 0.93f, 0.75f, 0f));
+        AssetDatabase.CreateAsset(m, path);
+        return m;
     }
 
     static int Pick(System.Random rng)
@@ -231,9 +325,12 @@ public static class TrafficGenerator
             var gm = new Mesh { indexFormat = IndexFormat.UInt32 };
             gm.CombineMeshes(kv.Value.ToArray(), true, true);
             subs.Add(new CombineInstance { mesh = gm, transform = Matrix4x4.identity });
-            matList.Add(kv.Key < 0
-                ? CarGenerator.Mat(CarGenerator.BodyColors[color].name, CarGenerator.BodyColors[color].hex, 0.6f)
-                : CarGenerator.Mat(CarGenerator.PartMats[kv.Key].name, CarGenerator.PartMats[kv.Key].hex, CarGenerator.PartMats[kv.Key].smooth));
+            Material mat;
+            if (kv.Key < 0) mat = CarGenerator.Mat(CarGenerator.BodyColors[color].name, CarGenerator.BodyColors[color].hex, 0.6f);
+            else if (kv.Key == (int)CarGenerator.Part.HeadLight) mat = CarGenerator.Mat("Carro_Farol_Transito", "F2F4F7", 0.8f);   // acende à noite
+            else if (kv.Key == (int)CarGenerator.Part.RearLight) mat = CarGenerator.Mat("Carro_Lanterna_Transito", "8A0C0C", 0.6f); // acende à noite
+            else mat = CarGenerator.Mat(CarGenerator.PartMats[kv.Key].name, CarGenerator.PartMats[kv.Key].hex, CarGenerator.PartMats[kv.Key].smooth);
+            matList.Add(mat);
         }
         var mesh = new Mesh { name = System.IO.Path.GetFileNameWithoutExtension(path) };
         mesh.CombineMeshes(subs.ToArray(), false, false);

@@ -19,7 +19,7 @@ public class DayNightController : MonoBehaviour
     public Mode mode = Mode.HoraReal;
     [Range(0f, 24f)] public float manualHour = 15f;
     [Tooltip("Horas simuladas por segundo no modo Acelerado")]
-    public float hoursPerSecond = 1f;
+    public float hoursPerSecond = 0.1f; // 0,1 h/s = um dia em 4 minutos
 
     [Header("Local (FACENS - Sorocaba/SP)")]
     public float latitude = -23.47f;
@@ -33,6 +33,10 @@ public class DayNightController : MonoBehaviour
     public Transform maquete;
     [Tooltip("Material dos feixes de luz dos postes (Luz_Poste)")]
     public Material lampBeam;
+    [Tooltip("Faróis/lanternas dos carros em movimento e o facho projetado na pista")]
+    public Material carHeadlights;
+    public Material carTaillights;
+    public Material carBeam;
 
     [Header("Aparência")]
     public float maxSunIntensity = 1.3f;
@@ -53,6 +57,8 @@ public class DayNightController : MonoBehaviour
     DateTime _date;
     public float CurrentHour { get; private set; }
     public float Night { get; private set; }
+    /// <summary>Segundos simulados por segundo real (1 na hora real/manual; maior no modo acelerado).</summary>
+    public float SimSecondsPerSecond => mode == Mode.Acelerado ? hoursPerSecond * 3600f : 1f;
 
     void OnEnable() { _simHour = manualHour; Apply(); }
 
@@ -131,6 +137,16 @@ public class DayNightController : MonoBehaviour
         // Janelas acesas e feixes dos postes
         Shader.SetGlobalFloat(NightId, Night);
         Shader.SetGlobalColor(WindowColorId, windowLightColor * 1.4f);
+        // Faróis dos carros circulando: acendem ao anoitecer
+        float lightsOn = Mathf.Clamp01((Night - 0.15f) / 0.5f);
+        if (carHeadlights) { carHeadlights.EnableKeyword("_EMISSION"); carHeadlights.SetColor("_EmissionColor", new Color(1f, 0.95f, 0.8f) * 3f * lightsOn); }
+        if (carTaillights) { carTaillights.EnableKeyword("_EMISSION"); carTaillights.SetColor("_EmissionColor", new Color(1f, 0.05f, 0.03f) * 2.5f * lightsOn); }
+        if (carBeam)
+        {
+            carBeam.SetColor("_BaseColor", new Color(1f, 0.93f, 0.75f, 0.55f * lightsOn));
+            carBeam.SetShaderPassEnabled("UniversalForward", lightsOn > 0.01f);
+        }
+
         if (lampBeam)
         {
             var c = new Color(1f, 0.9f, 0.6f, lampBeamAlpha * Night);
