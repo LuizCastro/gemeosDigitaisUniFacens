@@ -23,6 +23,7 @@ public static class PeopleGenerator
 
     public static int Seed = 11;
     public static int Pedestrians = 140;
+    public static int RealPeopleCount = 24; // quantos pedestres usam as pessoas escaneadas (Renderpeople)
 
     static readonly string[] ShirtHex = { "D94B3D", "2E6FB7", "F2F2F2", "2B2B2B", "E8B33A", "3C8D5A", "8E44AD", "E67E22", "95A5A6" };
     static readonly string[] SkinHex = { "F1C27D", "C68642", "8D5524", "E0AC69" };
@@ -83,6 +84,26 @@ public static class PeopleGenerator
         }
         finally { foreach (var c in temp) if (c) Object.DestroyImmediate(c); }
 
+        // Parte dos pedestres vira pessoa escaneada (Renderpeople), se as malhas já foram preparadas
+        var realPeople = new List<Person>();
+        var rpMeshes = new List<Mesh>(); var rpMats = new List<Material>();
+        foreach (var n in RenderpeopleBaker.Models)
+        {
+            var me = AssetDatabase.LoadAssetAtPath<Mesh>(RenderpeopleBaker.OutDir + "/" + n + "_pose.asset");
+            var ma = AssetDatabase.LoadAssetAtPath<Material>(RenderpeopleBaker.OutDir + "/" + n + "_mat.mat");
+            if (me && ma) { rpMeshes.Add(me); rpMats.Add(ma); }
+        }
+        if (rpMeshes.Count > 0)
+        {
+            int take = Mathf.Min(RealPeopleCount, people.Count);
+            for (int i = 0; i < take; i++)
+            {
+                int idx = rng.Next(people.Count);
+                realPeople.Add(people[idx]);
+                people.RemoveAt(idx);
+            }
+        }
+
         // ---------- Futebol ----------
         Vector3 ball = Vector3.zero;
         var campo = model.Find("Campo_de_Futebol");
@@ -111,6 +132,23 @@ public static class PeopleGenerator
         }
 
         Build(model, people, ball, campo != null);
+
+        // Pessoas escaneadas: um objeto por pessoa (Mesh LOD escolhe o detalhe pela distância)
+        var parent = model.Find("Pessoas");
+        for (int i = 0; i < realPeople.Count; i++)
+        {
+            var p = realPeople[i];
+            int k = i % rpMeshes.Count;
+            var g = new GameObject("Pessoa_Real_" + i);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = p.pos;
+            g.transform.localRotation = Quaternion.Euler(0, p.yaw, 0);
+            g.transform.localScale = Vector3.one * M * p.scale;
+            g.AddComponent<MeshFilter>().sharedMesh = rpMeshes[k];
+            var mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = rpMats[k];
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        }
         EditorSceneManager.MarkSceneDirty(modelGo.scene);
         Debug.Log($"[PeopleGenerator] {people.Count} pessoas geradas.");
     }

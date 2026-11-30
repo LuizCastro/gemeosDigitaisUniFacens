@@ -38,6 +38,7 @@ Material:
   - MOTIONVECTORS
   - SHADOWCASTER
   - DepthOnly
+  - UniversalForward
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3

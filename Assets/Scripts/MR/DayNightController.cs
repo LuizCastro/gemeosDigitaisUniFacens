@@ -135,6 +135,8 @@ public class DayNightController : MonoBehaviour
         {
             var c = new Color(1f, 0.9f, 0.6f, lampBeamAlpha * Night);
             lampBeam.SetColor("_BaseColor", c);
+            // de dia o feixe não é desenhado (evita reflexo especular no material transparente)
+            lampBeam.SetShaderPassEnabled("UniversalForward", Night > 0.01f);
             if (Night > 0.01f)
             {
                 lampBeam.EnableKeyword("_EMISSION");
