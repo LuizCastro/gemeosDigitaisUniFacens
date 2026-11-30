@@ -23,7 +23,7 @@ public static class PeopleGenerator
 
     public static int Seed = 11;
     public static int Pedestrians = 140;
-    public static int RealPeopleCount = 24; // quantos pedestres usam as pessoas escaneadas (Renderpeople)
+    public static int RealPeopleCount = 1000; // pedestres que usam as pessoas escaneadas (Renderpeople); 1000 = todos
 
     static readonly string[] ShirtHex = { "D94B3D", "2E6FB7", "F2F2F2", "2B2B2B", "E8B33A", "3C8D5A", "8E44AD", "E67E22", "95A5A6" };
     static readonly string[] SkinHex = { "F1C27D", "C68642", "8D5524", "E0AC69" };
@@ -212,29 +212,37 @@ public static class PeopleGenerator
             float sideL = 0.1f;                         // afastamento das pernas
 
             Vector3 P(float x, float y, float z) => b + (right * x + Vector3.up * y + fwd * z) * s;
-            void B(List<int> list, Vector3 c, float w, float h, float d) => Box(verts, normals, list, c, right, fwd, w * s, h * s, d * s);
+            // Partes arredondadas (elipsoides) em vez de caixas: silhueta mais humana
+            void B(List<int> list, Vector3 c, float w, float h, float d) =>
+                Ellipsoid(verts, normals, list, ico, c, new Vector3(w, h, d) * (0.56f * s), right, fwd);
 
-            // pés e pernas (uma à frente, outra atrás quando andando)
+            bool player = p.arms || p.shirt == TeamA || p.shirt == TeamB;
+            var lowerLeg = player ? skin : pants;   // jogador de calção: canela à mostra
+            var foreArm = player ? skin : shirt;    // jogador de manga curta
+
+            // pés e pernas (coxa + canela; uma à frente, outra atrás quando andando)
             foreach (var side in new[] { -1f, 1f })
             {
                 float z = side * stride * 0.5f;
-                B(shoeTris, P(side * sideL, 0.04f, z + 0.04f), 0.11f, 0.08f, 0.26f);
-                B(pants, P(side * sideL, 0.48f, z * 0.6f), 0.14f, 0.8f, 0.16f);
+                B(shoeTris, P(side * sideL, 0.05f, z + 0.05f), 0.11f, 0.09f, 0.26f);
+                B(lowerLeg, P(side * sideL, 0.3f, z * 0.8f), 0.12f, 0.5f, 0.13f);
+                B(pants, P(side * sideL, 0.7f, z * 0.4f), 0.16f, 0.48f, 0.17f);
             }
             // quadril, tronco e ombros
-            B(pants, P(0, 0.92f, 0), 0.36f, 0.2f, 0.22f);
-            B(shirt, P(0, 1.25f, 0), 0.4f, 0.52f, 0.23f);
-            B(shirt, P(0, 1.5f, 0), 0.46f, 0.1f, 0.24f);
+            B(pants, P(0, 0.93f, 0), 0.36f, 0.24f, 0.22f);
+            B(shirt, P(0, 1.24f, 0), 0.38f, 0.5f, 0.22f);
+            B(shirt, P(0, 1.44f, 0), 0.46f, 0.18f, 0.24f);
             // braços (balançam ao contrário das pernas) e mãos
-            float armOut = p.arms ? 0.34f : 0.28f;
+            float armOut = p.arms ? 0.3f : 0.25f;
             foreach (var side in new[] { -1f, 1f })
             {
                 float swing = -side * stride * 0.35f;
-                B(shirt, P(side * armOut, 1.22f, swing * 0.5f), 0.1f, 0.6f, 0.11f);
-                B(skin, P(side * armOut, 0.86f, swing), 0.08f, 0.12f, 0.08f);
+                B(shirt, P(side * armOut, 1.33f, swing * 0.3f), 0.1f, 0.32f, 0.1f);
+                B(foreArm, P(side * (armOut + 0.01f), 1.05f, swing * 0.7f), 0.085f, 0.3f, 0.085f);
+                B(skin, P(side * (armOut + 0.015f), 0.86f, swing), 0.07f, 0.1f, 0.06f);
             }
             // pescoço, cabeça e cabelo
-            B(skin, P(0, 1.58f, 0), 0.1f, 0.08f, 0.1f);
+            B(skin, P(0, 1.57f, 0), 0.1f, 0.1f, 0.1f);
             Ellipsoid(verts, normals, skin, ico, P(0, 1.72f, 0.005f), new Vector3(0.105f, 0.125f, 0.115f) * s, right, fwd);
             Ellipsoid(verts, normals, hair, ico, P(0, 1.75f, -0.025f), new Vector3(0.11f, 0.11f, 0.115f) * s, right, fwd);
         }

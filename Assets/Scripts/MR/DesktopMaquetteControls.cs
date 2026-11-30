@@ -64,10 +64,15 @@ public class DesktopMaquetteControls : MonoBehaviour
         if (mouse.leftButton.wasPressedThisFrame)
         {
             _pressPos = mp; _pressedPin = null;
-            if (Physics.Raycast(ray, out var hit, 20f))
+            // O pin tem prioridade: se estiver em qualquer ponto da linha do clique, ele é escolhido
+            foreach (var h in Physics.RaycastAll(ray, 20f))
             {
-                _pressedPin = hit.collider.GetComponentInParent<CameraPin>();
-                if (!_pressedPin && hit.collider.transform.IsChildOf(maquete))
+                var pin = h.collider.GetComponentInParent<CameraPin>();
+                if (pin) { _pressedPin = pin; break; }
+            }
+            if (!_pressedPin && Physics.Raycast(ray, out var hit, 20f))
+            {
+                if (hit.collider.transform.IsChildOf(maquete))
                 {
                     _dragging = true;
                     _dragPlane = new Plane(Vector3.up, hit.point);
