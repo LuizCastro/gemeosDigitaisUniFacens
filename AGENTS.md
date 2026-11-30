@@ -67,10 +67,6 @@ Para humanos, a documentação completa está no [README.md](README.md).
 - Mensagens de commit em português, descrevendo o que mudou.
 
 ## Pendências
-- Gravar o vídeo (`Docs/Roteiro_Video.md`) e testar passthrough e desempenho no Quest.
+- A lista única de pendências é o **[TODO.md](TODO.md)**. Consulte-o antes de propor trabalho.
+- Ao concluir um item, marque-o com `[x]` (e mova para "Concluído" quando fizer sentido).
 - **Antes da entrega:** remover `com.coplaydev.unity-mcp` do `Packages/manifest.json`. Já foi verificado que o projeto compila sem ele.
-- Melhorias possíveis:
-  - carros das vagas vivas interagirem com o trânsito do anel;
-  - pins de informação nos rótulos dos prédios;
-  - controle de horário dentro do óculos;
-  - animação de caminhada das pessoas.

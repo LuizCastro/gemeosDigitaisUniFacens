@@ -213,6 +213,8 @@ Para o professor abrir o projeto sem precisar de git/internet para o pacote de d
 | Fotos de referência | Fotos aéreas do campus | Uso acadêmico |
 
 ## 10. Limitações conhecidas e próximos passos
+> A lista de pendências, com checklist, está no **[TODO.md](TODO.md)**.
+
 - **Ainda não testado no Quest:** passthrough e desempenho com toda a simulação rodando.
 - Pessoas e jogadores **deslizam** (sem animação de caminhada).
 - Carros das vagas vivas **não interagem** com os carros do anel nem param nas faixas.
