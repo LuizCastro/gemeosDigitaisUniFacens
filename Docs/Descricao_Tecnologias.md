@@ -20,11 +20,11 @@ Experiência em **Realidade Mista (MR)** com a maquete virtual do campus da FACE
 | AR Foundation | 6.7.1 | Sessão e câmera de realidade mista |
 | XR Interaction Toolkit | 3.7.0 | Pegar a maquete (mover/girar e escalar com as duas mãos), raio para selecionar o pin, UI em XR |
 | Input System | 1.20.1 | Entrada dos controles e das mãos |
-| XR Interaction Simulator (amostra do XRI) | 3.7.0 | Teste no Editor sem óculos |
+| XR Hands | 1.10.0 | Rastreamento das mãos (pinça e toque) e malha da mão do Quest |
 
 ### 4. Funcionalidades e como foram feitas
 - **Maquete:** modelo FBX do campus fornecido pela instituição. As texturas originais não estavam disponíveis, então os materiais foram refeitos com base em fotos aéreas do campus.
-- **Manipulação:** `XRGrabInteractable` com transformador de duas mãos (escala de 0,1× a 5×). No Editor existe um modo mouse: arrastar move, botão direito gira, roda escala.
+- **Manipulação:** `XRGrabInteractable` com transformador de duas mãos (escala de 0,1× a 5×), pelos controles ou pelas mãos (hand tracking com XR Hands). A rotação é limitada ao eixo vertical por um transformador próprio, para a maquete nunca inclinar.
 - **Pin da câmera:** ícone de câmera de segurança, filho da maquete, por isso acompanha mover, girar e escalar. A seleção é feita com `XRSimpleInteractable`.
 - **Feed da câmera:** stream **MJPEG** via HTTP (`UnityWebRequest` com `DownloadHandlerScript`), baseado no script fornecido pelo professor. O vídeo é exibido em um `RawImage` num painel em World Space e só é baixado com o painel aberto.
 - **Iluminação por horário:** posição do sol calculada para Sorocaba (algoritmo simplificado da NOAA) pela data e hora. À noite as janelas, os postes e os faróis dos carros acendem. Há modos hora real, manual e acelerado.
@@ -49,5 +49,4 @@ Experiência em **Realidade Mista (MR)** com a maquete virtual do campus da FACE
 ### 7. Como executar
 1. Abrir o projeto no Unity 6000.3 e a cena `Assets/Scenes/MR_Maquete.unity`.
 2. **No óculos:** conectar o Quest via Link, com *Passthrough over Meta Horizon Link* ativado, e dar Play.
-3. **Sem óculos:** dar Play. O modo mouse é ativado automaticamente.
-4. Selecionar o pin (losango vermelho sobre a câmera) para abrir o feed.
+3. Selecionar o pin (losango vermelho sobre a câmera) para abrir o feed.

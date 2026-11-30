@@ -8,6 +8,7 @@
     "com.unity.render-pipelines.universal": "17.3.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.xr.arfoundation": "6.7.1",
+    "com.unity.xr.hands": "1.10.0",
     "com.unity.xr.interaction.toolkit": "3.7.0",
     "com.unity.xr.management": "4.7.0",
     "com.unity.xr.meta-openxr": "2.7.0",

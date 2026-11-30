@@ -191,6 +191,6 @@ public class DayNightController : MonoBehaviour
         if (!showLabel || !Application.isPlaying) return;
         int h = Mathf.FloorToInt(CurrentHour), m = Mathf.FloorToInt((CurrentHour - h) * 60f);
         string modo = mode == Mode.HoraReal ? "hora real" : mode == Mode.Manual ? "manual" : "acelerado";
-        GUI.Label(new Rect(12, 10, 360, 24), $"Horário da maquete: {h:00}:{m:00} ({modo})   [ ] ajusta  T real  L acelerado");
+        GUI.Label(new Rect(12, 10, 360, 24), $"Horário da maquete: {h:00}:{m:00} ({modo})");
     }
 }

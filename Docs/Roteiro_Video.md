@@ -17,4 +17,4 @@
 | 1:40–1:55 | Extra | Modo acelerado: dia virando noite (janelas, postes, faróis); carros parando na faixa | "A maquete segue o horário real e a rotina do campus." |
 | 1:55–2:00 | Encerramento | Fechar o painel; visão geral | "Base para as próximas fases do gêmeo digital." |
 
-**Dica:** se o Quest não estiver disponível, gravar a janela Game no **modo mouse**: arrastar move, botão direito gira, roda escala e clique no pin abre o feed. Avise no vídeo que é o simulador.
+**Importante:** gravar com o Quest (Link). O modo mouse foi removido, então não dá para demonstrar a interação sem o óculos.

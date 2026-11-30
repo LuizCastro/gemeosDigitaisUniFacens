@@ -37,7 +37,11 @@ Marque `[x]` ao concluir. Esta é a lista única de pendências do projeto: o RE
 
 ## 5. Concluído
 - [x] Projeto Unity 6 + URP + OpenXR/Meta (passthrough) + XR Interaction Toolkit
-- [x] Maquete em MR com mover, girar e escalar (duas mãos), mais modo mouse no Editor
+- [x] Maquete em MR com mover, girar e escalar (duas mãos)
+- [x] Removidos o modo mouse e o XR Interaction Simulator (conflitavam com o Quest)
+- [x] Rotação da maquete só no eixo Y (`YawOnlyGrabTransformer`)
+- [x] Hand tracking: XR Hands 1.10, mãos do *Hands Interaction Demo* no rig, recursos OpenXR de mão (PC/Link). Falta testar no Quest
+- [ ] Carros tocando o chão: trânsito e vagas vivas com rodas afundadas ou flutuando (altura 0 no anel do `TrafficGenerator`)
 - [x] Pin com ícone de câmera no **poste 6**, acompanhando a maquete
 - [x] Painel com o **feed MJPEG** da câmera (script do professor, adaptado)
 - [x] Visual reconstruído: materiais pelas fotos, shaders de fachada e terreno, texturas CC0

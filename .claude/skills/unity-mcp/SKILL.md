@@ -5,7 +5,7 @@ description: Como operar o Editor do Unity deste projeto (Gêmeo Digital FACENS)
 
 # Operar o Unity via MCP
 
-O servidor `UnityMCP` fica em `http://127.0.0.1:8080/mcp` (ver `.mcp.json`). Se as ferramentas `mcp__UnityMCP__*` não aparecerem:
+O servidor `UnityMCP` fica em `http://127.0.0.1:8090/mcp` (ver `.mcp.json`). Se as ferramentas `mcp__UnityMCP__*` não aparecerem:
 - peça ao usuário: **Window → MCP for Unity → Start Server**;
 - depois peça para recarregar o VS Code (*Developer: Reload Window*);
 - detalhes na seção 8 do README.

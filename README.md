@@ -39,35 +39,27 @@ Além dos requisitos da fase, a maquete segue o **horário real** (sol, noite, j
    - **Com o Quest (Link):**
      1. Instale o app **Meta Horizon Link** no PC e conecte o óculos.
      2. Em *Settings → Developer*, ative **Developer runtime features** e **Pass-through over Meta Horizon Link**.
-     3. Dê **Play** no Unity. A maquete aparece sobre o ambiente real.
-   - **Sem óculos:** dê **Play**. O **modo mouse** é ativado automaticamente (ver controles abaixo).
+     3. Para usar as mãos, ative o **hand tracking** no Quest (*Settings → Movement tracking → Hand and body tracking*).
+     4. Dê **Play** no Unity. A maquete aparece sobre o ambiente real.
+   - **Sem óculos:** o **Play** só mostra a cena (fundo sólido, câmera enquadrando a maquete, sem interação). A manipulação e o feed são testados no Quest.
 4. O feed da câmera vem de `http://174.129.246.105:5000/video_feed`, um servidor do professor. A transmissão só é liberada nas demonstrações. Fora delas aparece a tela *"Transmissão bloqueada pelo administrador"*.
 
 ## 3. Controles
 **No Quest (controles ou mãos):**
 | Ação | Como |
 |---|---|
-| Mover / girar | Apontar para o **chão** da maquete e segurar (grip/pinça) |
+| Mover / girar | Apontar para o **chão** da maquete e segurar (grip ou pinça). O giro é só em torno do eixo vertical: a maquete nunca inclina |
 | Escalar | Segurar com as **duas mãos** e afastar/aproximar |
-| Abrir o feed | Apontar para o **pin** (câmera com losango vermelho) e selecionar |
+| Abrir o feed | Apontar para o **pin** (câmera com losango vermelho) e selecionar (gatilho ou pinça), ou tocar nele com o dedo |
 | Fechar o feed | Selecionar o pin de novo ou o **X** do painel |
 
-**Modo mouse (Editor, sem óculos):** clique primeiro na aba *Game*.
-| Ação | Comando |
-|---|---|
-| Mover | Botão esquerdo + arrastar na maquete |
-| Girar | Botão direito + arrastar |
-| Escalar | Roda do mouse |
-| Abrir/fechar feed | Clique no pin |
-| Fechar painel | `Esc` |
-| Resetar maquete | `R` |
-| Hora −1 / +1 | `[` / `]` |
-| Hora real / dia acelerado | `T` / `L` |
+> Não há modo mouse nem XR Interaction Simulator. Os dois foram removidos porque disputavam a entrada com o Quest (câmera desalinhada e falha ao manipular ou abrir o feed). A interação é só pelo XR Interaction Toolkit.
 
 ## 4. O que foi feito
 ### Requisitos da Fase 1
 - **Maquete em MR:** passthrough do Meta via AR Foundation (câmera com fundo transparente), origem do rastreamento no chão e maquete em tamanho de mesa (~80 cm).
-- **Manipulação:** `XRGrabInteractable` com transformador de duas mãos (escala de 0,1× a 5×). A caixa de "pegar" cobre só a base do terreno, para não atrapalhar a seleção do pin.
+- **Manipulação:** `XRGrabInteractable` com transformador de duas mãos (escala de 0,1× a 5×) e `YawOnlyGrabTransformer` (rotação só no eixo Y).
+- **Mãos:** XR Hands 1.10 + mãos do exemplo *Hands Interaction Demo* do XRI no rig (pinça, toque e malha da mão do Quest). A caixa de "pegar" cobre só a base do terreno, para não atrapalhar a seleção do pin.
 - **Pin da câmera:** ícone de câmera de segurança no **poste real** (junto à faixa de pedestres do anel viário), filho da maquete, por isso acompanha mover, girar e escalar.
 - **Feed:** stream **MJPEG** (script do professor, adaptado) num `RawImage` em painel World Space. Só baixa vídeo com o painel aberto.
 
@@ -105,7 +97,7 @@ Assets/
 │  ├─ Feed/                       # MjpegStream, CameraPin, CameraFeedPanel
 │  └─ MR/                         # DayNightController, CampusLife, TrafficController,
 │                                 # ParkingLife, FootballMatch, PathFollower,
-│                                 # DesktopMaquetteControls, EditorSimulatorFallback, FacadeSetup
+│                                 # EditorSimulatorFallback, FacadeSetup
 ├─ Editor/                        # geradores (menu "Gemeo Digital")
 ├─ Shaders/                       # Fachada.shader, TerrenoPlanar.shader
 ├─ Models/Maquete/                # FBX do campus, materiais, texturas e malhas geradas
@@ -169,7 +161,7 @@ Num projeto novo, adicione pelo *Window → Package Manager → + → Add packag
 
 ### 8.4 Iniciar o servidor
 1. No Unity: **Window → MCP for Unity → Toggle MCP Window** (`Ctrl+Shift+M`).
-2. **Transport:** `HTTP Local` · **HTTP URL:** `http://127.0.0.1:8080`.
+2. **Transport:** `HTTP Local` · **HTTP URL:** `http://127.0.0.1:8090`. A 8080, padrão do pacote, pode estar ocupada por outro serviço (no PC do laboratório, um Jenkins).
 3. Clique em **Start Server**. Na primeira vez ele baixa o servidor Python; espere a sessão ficar ativa.
 4. Se pedir o caminho do `uvx`, use o executável instalado pelo winget, por exemplo:
    `C:\Users\<usuário>\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uvx.exe`
@@ -179,7 +171,7 @@ O registro já está no arquivo **`.mcp.json`** na raiz do projeto:
 ```json
 {
   "mcpServers": {
-    "UnityMCP": { "type": "http", "url": "http://127.0.0.1:8080/mcp" }
+    "UnityMCP": { "type": "http", "url": "http://127.0.0.1:8090/mcp" }
   }
 }
 ```
@@ -195,7 +187,7 @@ O registro já está no arquivo **`.mcp.json`** na raiz do projeto:
 |---|---|
 | "Projeto já está aberto" ao abrir pelo Hub | Outro Unity (por exemplo, em modo batch) está usando o projeto; feche-o e tente de novo |
 | Claude não consegue salvar a cena | O Editor está em **Play**; saia do Play (cena não salva durante o Play) |
-| Servidor não sobe | Confira `uv --version` no terminal e se a porta **8080** está livre |
+| Servidor não sobe | Confira `uv --version` no terminal e se a porta **8090** está livre. Se estiver ocupada, troque a porta na janela do MCP **e** no `.mcp.json` |
 | Ferramentas do Unity não aparecem no Claude | Servidor parado ou VS Code não recarregado depois de iniciar o servidor |
 | Unity em linha de comando falha com licença | Rodar fora do sandbox do Claude Code; a licença do Hub não é visível dentro do sandbox |
 

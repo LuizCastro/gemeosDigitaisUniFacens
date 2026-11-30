@@ -47,7 +47,9 @@ Este projeto usa um ciclo explícito. O objetivo é que o usuário decida *o qu�
 - Cena principal: `Assets/Scenes/MR_Maquete.unity`.
 - Runtime: `Assets/Scripts/Feed/` (pin, painel, stream) e `Assets/Scripts/MR/`:
   - `DayNightController`, `CampusLife`, `TrafficController`, `ParkingLife`, `FootballMatch`;
-  - `PathFollower`, `FaceCamera`, `DesktopMaquetteControls`.
+  - `PathFollower`, `FaceCamera`, `EditorSimulatorFallback`, `YawOnlyGrabTransformer`.
+- Mãos: XR Hands + objetos `Left Hand`/`Right Hand`/`Hand Visualizer` (do exemplo *Hands Interaction Demo*) dentro do `Camera Offset` do rig.
+- Interação só pelo XR Interaction Toolkit (Quest). O modo mouse e o XR Interaction Simulator foram removidos porque conflitavam com o óculos: não os recoloque.
 - Editor: `Assets/Editor/`. Todos os geradores ficam no menu **Gemeo Digital → Maquete**.
 - Shaders próprios: `Assets/Shaders/Fachada.shader` e `TerrenoPlanar.shader` (URP, compatíveis com estéreo e com o Quest).
 - Terceiros: `Assets/ThirdParty/Renderpeople` (pessoas) e `Assets/ThirdParty/Rgsdev_Vehicles` (carros, CC0).
@@ -87,7 +89,7 @@ Este projeto usa um ciclo explícito. O objetivo é que o usuário decida *o qu�
 - **Rede:** o antivírus e a inspeção SSL podem bloquear downloads. Em caso de erro de certificado, avise o usuário; não desligue a verificação.
 
 ## MCP (Claude Code ↔ Unity)
-- O servidor `UnityMCP` está registrado em `.mcp.json` (HTTP `127.0.0.1:8080/mcp`).
+- O servidor `UnityMCP` está registrado em `.mcp.json` (HTTP `127.0.0.1:8090/mcp`; neste PC a 8080 está ocupada por um Jenkins).
 - No Unity: **Window → MCP for Unity → Start Server** (HTTP Local).
 - Passo a passo completo e problemas comuns na seção 8 do [README](README.md#8-desenvolvimento-com-o-claude-code-via-mcp).
 
